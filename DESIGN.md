@@ -1,8 +1,8 @@
-# Design Doc: Sistema de Gestão de Desempenho Público (BARS & OKR)
+# Design Doc: Sistema Painel Administrativo Padrão Azul
 
 **Autor:** Carlos Fernando Gomes  
 **Status:** `Aprovado`  
-**Data:** 2026-05-23  
+**Data:** 2026-06-05  
 **Revisores:** [Lista de Revisores]
 
 ---
@@ -10,8 +10,7 @@
 ## 1. Contexto e Problema (Context & Scope)
 
 ### 1.1 Histórico
-A administração pública exige um sistema de avaliação de desempenho que combine rigor técnico (BARS) com alinhamento estratégico (OKR). Sistemas SaaS tradicionais falham em atender requisitos de 
-soberania de dados e latência em redes governamentais limitadas.
+Painel Administrativo Padrão Azul, serve com base para o desenvolvimento de qualquero outro sistema, todas funcionalidades comuns entre sistemas devem seguir este padrão conforme DESIGN_SYSTEM.md.
 
 ### 1.2 Escopo
 Este documento descreve a arquitetura e os padrões de interface do sistema rodando sob a infraestrutura **Antigravity** (Local Single-Tenant).
@@ -41,9 +40,6 @@ Este documento descreve a arquitetura e os padrões de interface do sistema roda
 O sistema utiliza o **Antigravity Core**, uma arquitetura *Single-Tenant* onde cada instância é isolada. O frontend é construído com Tailwind CSS para garantir que o CSS final seja otimizado e 
 servido localmente.
 
-### 4.2 Modelo de Avaliação
-1.  **BARS (Behaviorally Anchored Rating Scales):** Implementação de escala 1-5 baseada em evidências comportamentais.
-2.  **OKRs (Objectives and Key Results):** Monitoramento de metas com atualização via cronologia de incidentes.
 
 ---
 
@@ -69,14 +65,13 @@ Os componentes devem ser projetados para exibir o máximo de informação sem ru
 
 ## 6. Segurança e Privacidade (Security & Privacy)
 
-*   **LGPD (Brasil):** O armazenamento local garante que os dados sensíveis dos servidores não saiam do perímetro da instituição.
-*   **Auditoria:** Cada alteração em um OKR ou nota BARS gera um log de auditoria assinado digitalmente dentro da instância Antigravity.
+*   **LGPD (Brasil):** O armazenamento local garante que os dados sensíveis não saiam do perímetro.
+*   **Auditoria:** Cada alteração nos formularios do sistema gera um log de auditoria assinado digitalmente dentro da instância Antigravity.
 
 ---
 
 ## 7. Alternativas Consideradas (Alternatives Considered)
 
-*   **Arquitetura Cloud (SaaS):** Rejeitada devido à dependência de latência e riscos de conformidade com dados de servidores públicos.
 *   **Componentes de UI Genéricos (Material Design):** Rejeitados por serem excessivamente volumosos e não otimizados para a densidade de dados necessária em auditorias.
 
 ---

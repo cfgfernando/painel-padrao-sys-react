@@ -32,14 +32,6 @@ class MenuSeeder extends Seeder
             'order'       => 1
         ]);
 
-        Menu::create([
-            'category_id' => $catPrincipal->id,
-            'title'       => 'Avaliações (APD)',
-            'url'         => '/evaluations',
-            'icon'        => 'fas fa-file-signature',
-            'order'       => 2
-        ]);
-
         // 3. Itens - Administração
         Menu::create([
             'category_id' => $catAdministracao->id,
@@ -72,60 +64,20 @@ class MenuSeeder extends Seeder
             'icon'        => 'fas fa-key',
             'order'       => 4
         ]);
- 
-        Menu::create([
-            'category_id' => $catAdministracao->id,
-            'title'       => 'Ciclos de Avaliação',
-            'url'         => '/admin/evaluation-cycles',
-            'icon'        => 'fas fa-calendar-alt',
-            'order'       => 5
-        ]);
-
-        Menu::create([
-            'category_id' => $catAdministracao->id,
-            'title'       => 'Perguntas de Avaliação',
-            'url'         => '/admin/evaluation-questions',
-            'icon'        => 'fas fa-question-circle',
-            'order'       => 6
-        ]);
-
-        Menu::create([
-            'category_id' => $catAdministracao->id,
-            'title'       => 'Resultados de Avaliação',
-            'url'         => '/admin/evaluation-results',
-            'icon'        => 'fas fa-chart-bar',
-            'order'       => 7
-        ]);
 
         Menu::create([
             'category_id' => $catAdministracao->id,
             'title'       => 'Logs de Sistema',
             'url'         => '/admin/logs',
             'icon'        => 'fas fa-fingerprint',
-            'order'       => 8
-        ]);
-
-        Menu::create([
-            'category_id' => $catAdministracao->id,
-            'title'       => 'Secretarias / Lotações',
-            'url'         => '/admin/offices',
-            'icon'        => 'fas fa-building',
-            'order'       => 9
-        ]);
-
-        Menu::create([
-            'category_id' => $catAdministracao->id,
-            'title'       => 'Servidores Avaliados',
-            'url'         => '/admin/evaluated-users',
-            'icon'        => 'fas fa-id-card',
-            'order'       => 10
+            'order'       => 5
         ]);
 
         // 4. Itens - Configurações
         Menu::create([
             'category_id' => $catConfig->id,
             'title'       => 'Sistema',
-            'url'         => '#',
+            'url'         => '/admin/settings',
             'icon'        => 'fas fa-cog',
             'order'       => 1
         ]);

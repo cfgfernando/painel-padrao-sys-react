@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Sistema Padrão') }} — @yield('title', 'Dashboard')</title>
+    <title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel Administrativo Padrão') }} — @yield('title', 'Dashboard')</title>
 
     <!-- Fonts (Local) -->
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
@@ -86,7 +86,7 @@
             position: fixed;
             top: 0; left: 0; bottom: 0;
             width: 280px;
-            background: #0f172a;
+            background: {{ $systemSettings['primary_color'] ?? '#1c2434' }};
             color: #8a99af;
             display: flex;
             flex-direction: column;
@@ -127,7 +127,7 @@
         }
 
         .nav-item.active {
-            background: #2563eb !important;
+            background: {{ $systemSettings['accent_color'] ?? '#2563eb' }} !important;
             color: #ffffff !important;
             font-weight: 700;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
@@ -282,7 +282,7 @@
         .print-header, .print-footer { display: none; }
     </style>
 </head>
-<body class="bg-background text-primary-dark font-sans">
+<body class="bg-slate-50 text-slate-900 font-sans">
 
     <!-- SPA Progress Bar -->
     <div id="spa-progress"></div>
@@ -302,12 +302,18 @@
 
         <!-- Logo -->
         <div class="px-6 py-6 flex items-center gap-3 shrink-0">
-            <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center shadow-md shadow-accent/20">
-                <span class="text-white text-md font-black tracking-tighter">SAD</span>
-            </div>
+            @if(!empty($systemSettings['logo_url']))
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-md">
+                    <img src="{{ $systemSettings['logo_url'] }}" alt="Logo" class="max-w-full max-h-full object-contain p-1">
+                </div>
+            @else
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center shadow-md" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
+                    <span class="text-white text-md font-black tracking-tighter">{{ substr($systemSettings['system_acronym'] ?? 'SAD', 0, 3) }}</span>
+                </div>
+            @endif
             <div class="flex flex-col">
-                <span class="text-[13px] font-bold text-white tracking-tight leading-none uppercase">SAD-BARS</span>
-                <span class="text-[8px] font-semibold text-slate-400 mt-1 uppercase tracking-wider">Metodologia Mista</span>
+                <span class="text-[13px] font-bold text-white tracking-tight leading-none uppercase">{{ $systemSettings['system_acronym'] ?? 'SISTEMA BASE' }}</span>
+                <span class="text-[8px] font-semibold text-slate-400 mt-1 uppercase tracking-wider">{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</span>
             </div>
         </div>
 
@@ -356,24 +362,6 @@
                     <span class="material-symbols-outlined text-[20px]">dashboard</span>
                     <span>Dashboard</span>
                 </a>
-                <a href="{{ route('evaluations.index') }}"
-                   class="nav-item {{ request()->routeIs('evaluations.index') || request()->is('evaluations*') ? 'active' : '' }}">
-                    <span class="material-symbols-outlined text-[20px]">description</span>
-                    <span>Minhas Avaliações</span>
-                </a>
-                @if(Auth::user() && Auth::user()->isAdmin())
-                    <a href="{{ route('admin.evaluations.archived') }}" class="nav-item {{ request()->routeIs('admin.evaluations.archived') ? 'active' : '' }}">
-                        <i class="fas fa-archive w-5 text-[15px]"></i>
-                        <span>Avaliações Arquivadas</span>
-                    </a>
-                @endif
-            @endif
-
-            @if(Auth::user() && Auth::user()->isAdmin())
-                <a href="{{ route('admin.evaluations.archived') }}" class="nav-item {{ request()->routeIs('admin.evaluations.archived') ? 'active' : '' }}">
-                    <i class="fas fa-archive w-5 text-[15px]"></i>
-                    <span>Avaliações Arquivadas</span>
-                </a>
             @endif
 
             {{-- Menus estáticos removidos para evitar duplicação com os dinâmicos --}}
@@ -394,12 +382,12 @@
         <!-- Footer -->
         <div class="px-4 pb-4 shrink-0 mt-auto">
             <div class="p-3 bg-[#111827] rounded-xl border border-white/5 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white font-bold text-xs font-mono">
-                    {{ strtoupper(substr(Auth::user()->name ?? 'HS', 0, 2)) }}
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs font-mono" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[11px] font-bold text-white truncate leading-none">{{ Auth::user()->name ?? 'Dra. Helena Souza' }}</p>
-                    <p class="text-[9px] text-slate-400 truncate mt-1">Gestora Subprefeitura</p>
+                    <p class="text-[11px] font-bold text-white truncate leading-none">{{ Auth::user()->name ?? 'Administrador' }}</p>
+                    <p class="text-[9px] text-slate-400 truncate mt-1">{{ Auth::user()->getRoleLabelAttribute() ?? 'Administrador' }}</p>
                 </div>
             </div>
         </div>
@@ -417,25 +405,21 @@
 
         <!-- Título e Subtítulos da Esquerda -->
         <div class="flex flex-col gap-1 min-w-0">
-            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider font-mono leading-none">Sistema de Avaliação de Desempenho Misto</p>
+            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider font-mono leading-none">{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</p>
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[12px] font-extrabold text-slate-900 tracking-tight leading-tight uppercase font-mono">SAD-BARS Setor Público</span>
-                <span class="text-[9px] font-bold bg-slate-100 text-slate-650 px-2 py-0.5 rounded border border-slate-200 uppercase font-mono">Padrão Homologação</span>
+                <span class="text-[12px] font-extrabold text-slate-900 tracking-tight leading-tight uppercase font-mono">{{ $systemSettings['system_acronym'] ?? 'PADRÃO AZUL' }}</span>
+                <span class="text-[9px] font-bold bg-slate-100 text-slate-650 px-2 py-0.5 rounded border border-slate-200 uppercase font-mono">SISTEMA BASE</span>
             </div>
         </div>
 
-        <!-- Direita: Informações do Avaliador e Servidor em Foco -->
+        <!-- Direita: Informações do Usuário logado -->
         <div class="ml-auto flex items-center gap-4 shrink-0">
             <div class="text-right hidden md:block">
-                <p class="text-[9px] font-bold text-slate-450 uppercase tracking-wider font-mono leading-none">Avaliador de Carreira</p>
+                <p class="text-[9px] font-bold text-slate-450 uppercase tracking-wider font-mono leading-none">{{ Auth::user()->email ?? 'admin@sistema.com' }}</p>
                 <div class="flex items-center gap-1.5 mt-1 justify-end">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <p class="text-[10px] font-bold text-emerald-600 font-mono">Subprefeitura Ativa</p>
+                    <p class="text-[10px] font-bold text-emerald-600 font-mono">Online</p>
                 </div>
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 hidden sm:block">
-                <p class="text-[10px] text-slate-500 font-semibold leading-none font-sans">Servidor em Foco: <strong class="text-slate-800 font-bold">João Carlos da Silva</strong></p>
             </div>
         </div>
     </header>
@@ -456,15 +440,15 @@
             </div>
             
             <!-- Rodapé Escuro da Imagem -->
-            <footer class="mt-10 bg-primary text-slate-400 text-[10px] px-6 py-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 font-mono">
+            <footer class="mt-10 bg-primary text-slate-400 text-[10px] px-6 py-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 font-mono" style="background-color: {{ $systemSettings['primary_color'] ?? '#1c2434' }};">
                 <div class="flex items-center gap-2">
-                    <span class="text-accent font-bold">SAD-BARS</span>
+                    <span class="font-bold" style="color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">{{ $systemSettings['system_acronym'] ?? 'PADRÃO' }}</span>
                     <span>•</span>
-                    <span>Desenvolvido conforme Diretrizes de Gestão de Desempenho Funcional e Desburocratização no Serviço Público.</span>
+                    <span>Desenvolvido sobre a arquitetura do Painel Administrativo Padrão Azul.</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-accent font-bold">
-                    <span class="material-symbols-outlined text-[16px] text-accent">verified_user</span>
-                    <span>Conformidade Jurídico-Administrativa</span>
+                <div class="flex items-center gap-1.5 font-bold" style="color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
+                    <span class="material-symbols-outlined text-[16px]">verified_user</span>
+                    <span>Sistema Base Homologado</span>
                 </div>
             </footer>
         </div>

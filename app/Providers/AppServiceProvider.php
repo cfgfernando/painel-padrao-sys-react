@@ -29,14 +29,22 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // ---------------------------------------------------------------------
-        // Menus Dinâmicos (Sidebar)
+        // Menus Dinâmicos e Configurações (Sidebar / Topbar)
         // ---------------------------------------------------------------------
-        view()->composer('layouts.app', function ($view) {
+        // ---------------------------------------------------------------------
+        // Menus Dinâmicos e Configurações (Sidebar / Topbar)
+        // ---------------------------------------------------------------------
+        \Illuminate\Support\Facades\View::composer(['layouts.app', 'layouts.guest', 'dashboard', 'welcome'], function ($view) {
             if (\Illuminate\Support\Facades\Schema::hasTable('menu_categories')) {
                 $menuCategories = \App\Models\MenuCategory::with(['items' => function($q) {
                     $q->where('is_active', true)->orderBy('order');
                 }])->where('is_active', true)->orderBy('order')->get();
                 $view->with('menuCategories', $menuCategories);
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('system_settings')) {
+                $systemSettings = \App\Models\SystemSetting::pluck('value', 'key')->toArray();
+                $view->with('systemSettings', $systemSettings);
             }
         });
 

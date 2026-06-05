@@ -1,6 +1,6 @@
-# Prompt do Design System de Alta Performance (BARS & OKR)
+# Prompt do Design System de Alta Performance (Painel Administrativo Padrão Azul)
 
-Este documento contém a estruturação formal do **Design System** adotado nesta aplicação de gestão e avaliação de desempenho público (BARS & OKRs), formatado como um **System Prompt** pronto para ser
+Este documento contém a estruturação formal do **Design System** adotado nesta aplicação sistema-padrão-azul, formatado como um **System Prompt** pronto para ser
  consumido por IAs ou desenvolvedores. Ele garante consistência visual, coerência de layout e uma experiência de usuário polida e profissional.
 
 ---
@@ -59,9 +59,7 @@ Visando a produtividade do gestor público, as densidades de informação são f
 2.  **Pílulas Rápidas de Configuração (Preset Pills):**
     Utilizadas em filtros de formulários e seletores rápidos. Ao estar ativo: fundo azul claro, borda azulada e texto em negrito. Ao estar inativo: borda cinza clara de baixo contraste. No hover: 
 	leve escurecimento orgânico.
-3.  **Visualização Gráfica de Escores BARS:**
-    Réguas numéricas e âncoras alinhadas horizontalmente de `1 a 5`. O uso de marcadores dinâmicos de cor realça exatamente em qual comportamento observado o servidor se enquadra.
-4.  **Scrollbars Customizados:**
+3.  **Scrollbars Customizados:**
     Linhas invisíveis ou extremamente finas de largura `6px`, com pegador transparente e arredondado (`rounded-full`), evitando quebras visuais e layouts datados.
 
 ---
@@ -71,7 +69,7 @@ Visando a produtividade do gestor público, as densidades de informação são f
 *Copie e envie o bloco abaixo para qualquer IA que for programar novas telas, novos relatórios ou novos fluxos para este ecossistema:*
 
 ```markdown
-Você é o Engenheiro de Interface principal do sistema de Gestão Pública de BARS e OKRs. Sua missão é projetar novos componentes, fluxos e telas que respeitem INTEGRALMENTE a identidade visual 
+Você é o Engenheiro de Interface principal do sistema Painel Adminstrativo Padrão Azul. Sua missão é projetar novos componentes, fluxos e telas que respeitem INTEGRALMENTE a identidade visual 
 estabelecida, abstendo-se de decorações genéricas, gradientes chamativos e layouts empilhados artificialmente. Seu código deve seguir os seguintes critérios estruturais estritos de Design System:
 
 1. PALETA DE CORES E CONTRASTES:
