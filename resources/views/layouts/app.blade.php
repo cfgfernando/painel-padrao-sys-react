@@ -329,6 +329,10 @@
 
             @if(isset($menuCategories) && $menuCategories->count() > 0)
                 @foreach($menuCategories as $category)
+                    @if($category->name === 'CATÁLOGO')
+                        @continue
+                    @endif
+
                     @php
                         $isAlert = $category->name === 'CONTROLE DE CRISE';
                         $catColor = $isAlert ? 'text-rose-500' : 'text-slate-400';
@@ -364,7 +368,42 @@
                 </a>
             @endif
 
-            {{-- Menus estáticos removidos para evitar duplicação com os dinâmicos --}}
+            {{-- Portal Público (Fixo para Admins) --}}
+            @if(Auth::user() && Auth::user()->role === 'Admin')
+                <p class="px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono">Portal Público</p>
+                
+                @if(isset($menuCategories))
+                    @php $catalogo = $menuCategories->firstWhere('name', 'CATÁLOGO'); @endphp
+                    @if($catalogo && $catalogo->items)
+                        @foreach($catalogo->items as $item)
+                            @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->role === 'Admin')))
+                                @php
+                                    $itemUrlClean = trim($item->url, '/');
+                                    $isActive = request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*');
+                                @endphp
+                                <a href="{{ str_starts_with($item->url, 'http') ? $item->url : url($item->url) }}"
+                                   class="nav-item {{ $isActive ? 'active' : '' }}">
+                                    <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px]"></i>
+                                    <span>{{ $item->title }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    @endif
+                @endif
+
+                <a href="{{ route('admin.portal.settings') }}" class="nav-item {{ request()->routeIs('admin.portal.settings') ? 'active' : '' }}">
+                    <i class="fas fa-globe w-5 text-[15px]"></i>
+                    <span>Configurações (Textos)</span>
+                </a>
+                <a href="{{ route('admin.portal.professionals.index') }}" class="nav-item {{ request()->routeIs('admin.portal.professionals.*') ? 'active' : '' }}">
+                    <i class="fas fa-users w-5 text-[15px]"></i>
+                    <span>Os Artífices (Equipe)</span>
+                </a>
+                <a href="{{ route('admin.portal.menus.index') }}" class="nav-item {{ request()->routeIs('admin.portal.menus.*') ? 'active' : '' }}">
+                    <i class="fas fa-bars w-5 text-[15px]"></i>
+                    <span>Menus de Navegação</span>
+                </a>
+            @endif
 
             <!-- Logout -->
             <div class="pt-4 px-2">
@@ -414,6 +453,42 @@
 
         <!-- Direita: Informações do Usuário logado -->
         <div class="ml-auto flex items-center gap-4 shrink-0">
+            <!-- Notifications -->
+            <div class="relative group" x-data="{ open: false }">
+                <button @click="open = !open" @click.away="open = false" class="relative p-2 text-slate-400 hover:text-blue-600 transition-colors flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]">notifications</span>
+                    @if(auth()->user()->unreadNotifications->count() > 0)
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    @endif
+                </button>
+                
+                <!-- Dropdown -->
+                <div x-show="open" style="display: none;" class="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-slate-100 z-50 overflow-hidden transform origin-top-right transition-all">
+                    <div class="bg-slate-50 border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">Notificações</span>
+                        @if(auth()->user()->unreadNotifications->count() > 0)
+                            <span class="bg-blue-100 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full font-mono">{{ auth()->user()->unreadNotifications->count() }} novas</span>
+                        @endif
+                    </div>
+                    <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
+                        @forelse(auth()->user()->notifications()->take(5)->get() as $notification)
+                            <a href="{{ $notification->data['url'] ?? '#' }}" class="block px-4 py-3 hover:bg-slate-50 transition-colors {{ $notification->read_at ? 'opacity-70' : 'bg-blue-50/30' }}">
+                                <p class="text-xs text-slate-800 font-medium">{{ $notification->data['message'] ?? 'Nova notificação' }}</p>
+                                <p class="text-[10px] text-slate-500 font-mono mt-1">{{ $notification->created_at->diffForHumans() }}</p>
+                            </a>
+                        @empty
+                            <div class="px-4 py-6 text-center text-slate-400 text-xs font-medium">Nenhuma notificação encontrada.</div>
+                        @endforelse
+                    </div>
+                    <div class="bg-slate-50 border-t border-slate-100 p-2 text-center">
+                        <form action="{{ route('notifications.read_all') ?? '#' }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-widest font-mono">Marcar todas como lidas</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <div class="text-right hidden md:block">
                 <p class="text-[9px] font-bold text-slate-450 uppercase tracking-wider font-mono leading-none">{{ Auth::user()->email ?? 'admin@sistema.com' }}</p>
                 <div class="flex items-center gap-1.5 mt-1 justify-end">
@@ -487,7 +562,14 @@
         $('.mask-cpf').mask('000.000.000-00');
         $('.mask-cpfcnpj').mask(cpfCnpjMascara, cpfCnpjOptions);
 
-        // HTMX after swap
+        // HTMX debug
+        document.addEventListener('htmx:responseError', function (evt) {
+            alert('ERRO HTMX: Código ' + evt.detail.xhr.status + ' - Tabela sumiu por isso!');
+            console.error(evt.detail);
+        });
+        document.addEventListener('htmx:targetError', function (evt) {
+            alert('ERRO HTMX: Alvo ' + evt.detail.target + ' não encontrado!');
+        });
         document.addEventListener('htmx:afterSwap', function (evt) {
             htmx.process(evt.detail.elt);
 
@@ -516,6 +598,23 @@
             });
         });
     });
+
+    // Funções Globais de Modal (Acessíveis pelo HTMX sem problemas)
+    window.openModal = function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+    };
+    
+    window.closeModal = function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    };
     </script>
     @stack('scripts')
 </body>

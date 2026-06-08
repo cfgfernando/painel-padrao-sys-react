@@ -3,27 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Client;
+use App\Models\Raffle;
 use App\Models\AuditLog;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 
 class OperacionalController extends Controller
 {
-    /**
-     * Exibe o painel administrativo genérico com os 4 cartões de resumo e tabela de registros recentes.
-     */
     public function dashboard(Request $request): View
     {
-        // 4 Cartões de Resumo
-        $totalUsers       = User::count();
-        $totalRoles       = Role::count();
+        $totalUsers = User::count();
+        $totalRoles = Role::count();
         $totalPermissions = Permission::count();
-        $totalLogs        = AuditLog::count();
+        $totalLogs = AuditLog::count();
+        $recentUsers = User::with('roles')->orderByDesc('created_at')->take(5)->get();
 
-        // Tabela de Registros Recentes (Últimos 10 usuários ou logs)
-        $recentUsers = User::with('roles')
+        $totalClients = Client::active()->count();
+        $totalVip = Client::active()->vip()->count();
+        $totalRegular = Client::active()->regular()->count();
+        $totalRaffles = Raffle::finished()->count();
+
+        $recentClients = Client::active()
             ->orderByDesc('created_at')
             ->take(5)
             ->get();
@@ -33,13 +37,32 @@ class OperacionalController extends Controller
             ->take(5)
             ->get();
 
+        $activeRaffle = Raffle::active()->withCount('tickets')->first();
+
         return view('dashboard', compact(
             'totalUsers',
             'totalRoles',
             'totalPermissions',
             'totalLogs',
             'recentUsers',
-            'recentLogs'
+            'totalClients',
+            'totalVip',
+            'totalRegular',
+            'totalRaffles',
+            'recentClients',
+            'recentLogs',
+            'activeRaffle'
         ));
+    }
+
+    public function dashboardData(): JsonResponse
+    {
+        return response()->json([
+            'totalClients' => Client::active()->count(),
+            'totalVip' => Client::active()->vip()->count(),
+            'totalRegular' => Client::active()->regular()->count(),
+            'totalRaffles' => Raffle::finished()->count(),
+            'activeRaffle' => Raffle::active()->withCount('tickets')->first(),
+        ]);
     }
 }
