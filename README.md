@@ -25,8 +25,8 @@ Siga os passos abaixo para configurar e rodar o boilerplate em uma nova máquina
 
 ### 1. Clonar o Repositório
 ```bash
-git clone https://github.com/cfgfernando/sistema-padrao.git seu-novo-projeto
-cd seu-novo-projeto
+git clone https://github.com/cfgfernando/barber-.git
+
 ```
 
 ### 2. Instalar as Dependências do PHP (Composer)
