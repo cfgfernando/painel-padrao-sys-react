@@ -193,8 +193,8 @@
             transform-origin: left;
             transition: transform 0.2s ease;
         }
-        .htmx-request #spa-progress { transform: scaleX(1); }
-        .htmx-request.nav-item { opacity: 0.6; pointer-events: none; }
+        #spa-progress.htmx-request { transform: scaleX(1); }
+        .nav-item.htmx-request { opacity: 0.6; pointer-events: none; }
         .nav-item * { pointer-events: none; }
 
         /* ─── CARDS & COMPONENTS ─── */
@@ -325,7 +325,7 @@
              hx-swap="innerHTML transition:true"
              hx-push-url="true"
              hx-indicator="#spa-progress"
-             hx-boost="false">
+             hx-boost="true">
 
             @if(isset($menuCategories) && $menuCategories->count() > 0)
                 @foreach($menuCategories as $category)

@@ -109,9 +109,9 @@ class Raffle extends Model
 
         $query = Client::active();
 
-        // Filtro de qualificação temporal (baseado no updated_at como proxy de última visita)
+        // Filtro de qualificação temporal (baseado no last_service_date como última visita real)
         if ($this->qualification_days_limit) {
-            $query->where('updated_at', '>=', now()->subDays($this->qualification_days_limit));
+            $query->where('last_service_date', '>=', now()->subDays($this->qualification_days_limit));
         }
 
         $clients = $query->get();

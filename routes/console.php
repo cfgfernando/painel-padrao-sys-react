@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('raffles:auto-draw')->everyMinute();
+Schedule::command('notifications:birthday')->dailyAt('08:00');
+Schedule::command('notifications:inactivity')->dailyAt('09:00');

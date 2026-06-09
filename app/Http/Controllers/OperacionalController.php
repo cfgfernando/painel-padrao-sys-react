@@ -16,53 +16,84 @@ class OperacionalController extends Controller
 {
     public function dashboard(Request $request): View
     {
-        $totalUsers = User::count();
-        $totalRoles = Role::count();
-        $totalPermissions = Permission::count();
-        $totalLogs = AuditLog::count();
-        $recentUsers = User::with('roles')->orderByDesc('created_at')->take(5)->get();
-
+        // Métricas Gerais
         $totalClients = Client::active()->count();
-        $totalVip = Client::active()->vip()->count();
-        $totalRegular = Client::active()->regular()->count();
+        $newClientsMonth = Client::active()
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
         $totalRaffles = Raffle::finished()->count();
+        
+        $activeRafflesCount = Raffle::active()->count();
 
-        $recentClients = Client::active()
-            ->orderByDesc('created_at')
+        // Top 5 Clientes (Por total de bilhetes)
+        $topClients = Client::active()
+            ->withCount('tickets')
+            ->orderByDesc('tickets_count')
             ->take(5)
             ->get();
 
-        $recentLogs = AuditLog::with('user')
-            ->orderByDesc('created_at')
+        // Sorteios Ativos
+        $activeRaffles = Raffle::active()
+            ->withCount('tickets')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Últimos Ganhadores (Sorteios finalizados)
+        $recentFinishedRaffles = Raffle::finished()
+            ->with(['winnerTicket.client'])
+            ->orderByDesc('drawn_at')
             ->take(5)
             ->get();
 
-        $activeRaffle = Raffle::active()->withCount('tickets')->first();
+        // Dados para Gráfico: Evolução Mensal (Últimos 6 meses)
+        $chartData = $this->getMonthlyChartData();
 
         return view('dashboard', compact(
-            'totalUsers',
-            'totalRoles',
-            'totalPermissions',
-            'totalLogs',
-            'recentUsers',
             'totalClients',
-            'totalVip',
-            'totalRegular',
+            'newClientsMonth',
             'totalRaffles',
-            'recentClients',
-            'recentLogs',
-            'activeRaffle'
+            'activeRafflesCount',
+            'topClients',
+            'activeRaffles',
+            'recentFinishedRaffles',
+            'chartData'
         ));
+    }
+
+    private function getMonthlyChartData(): array
+    {
+        $months = [];
+        $clientsData = [];
+        $ticketsData = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $monthLabel = $date->translatedFormat('M/Y'); // Ex: jun/2026
+            
+            $months[] = $monthLabel;
+            
+            $clientsData[] = Client::active()
+                ->whereMonth('created_at', $date->month)
+                ->whereYear('created_at', $date->year)
+                ->count();
+                
+            $ticketsData[] = \App\Models\RaffleTicket::whereMonth('created_at', $date->month)
+                ->whereYear('created_at', $date->year)
+                ->count();
+        }
+
+        return [
+            'labels' => $months,
+            'clients' => $clientsData,
+            'tickets' => $ticketsData,
+        ];
     }
 
     public function dashboardData(): JsonResponse
     {
         return response()->json([
-            'totalClients' => Client::active()->count(),
-            'totalVip' => Client::active()->vip()->count(),
-            'totalRegular' => Client::active()->regular()->count(),
-            'totalRaffles' => Raffle::finished()->count(),
-            'activeRaffle' => Raffle::active()->withCount('tickets')->first(),
+            'chartData' => $this->getMonthlyChartData(),
         ]);
     }
 }
