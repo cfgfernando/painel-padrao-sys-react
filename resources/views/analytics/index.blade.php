@@ -86,8 +86,29 @@
                             <tr>
                                 <td class="px-4 py-3 font-medium text-gray-900">{{ $raffle['raffle_name'] }}</td>
                                 <td class="px-4 py-3 text-gray-600">
-                                    <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $raffle['status'] === 'completed' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700' }}">
-                                        {{ strtoupper($raffle['status']) }}
+                                    @php
+                                        $statusColors = [
+                                            'draft' => 'bg-slate-100 text-slate-700',
+                                            'scheduled' => 'bg-blue-100 text-blue-700',
+                                            'in_progress' => 'bg-amber-100 text-amber-700',
+                                            'finished' => 'bg-green-100 text-green-700',
+                                            'cancelled' => 'bg-rose-100 text-rose-700'
+                                        ];
+                                        
+                                        $statusLabels = [
+                                            'draft' => 'RASCUNHO',
+                                            'scheduled' => 'AGENDADO',
+                                            'in_progress' => 'EM ANDAMENTO',
+                                            'finished' => 'FINALIZADO',
+                                            'cancelled' => 'CANCELADO'
+                                        ];
+                                        
+                                        $rawStatus = strtolower($raffle['status']);
+                                        $statusColor = $statusColors[$rawStatus] ?? 'bg-slate-100 text-slate-700';
+                                        $statusLabel = $statusLabels[$rawStatus] ?? strtoupper($rawStatus);
+                                    @endphp
+                                    <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $statusColor }}">
+                                        {{ $statusLabel }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right font-bold text-amber-600">
