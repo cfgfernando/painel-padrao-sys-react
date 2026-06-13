@@ -92,7 +92,7 @@
                 <div class="flex gap-2 w-full sm:w-auto">
                     <div class="relative w-full sm:w-72">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-                        <input type="text" id="client-search" placeholder="Buscar por nome ou telefone..." value="{{ request('search') }}"
+                        <input type="text" id="client-search" placeholder="Buscar por nome, CPF ou telefone..." value="{{ request('search') }}"
                                class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none h-[42px]">
                     </div>
                     <select id="per-page-select" class="h-[42px] min-w-[130px] px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none font-medium cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10">
@@ -147,6 +147,9 @@
                                 <td class="px-6 py-3.5 text-[11px] font-mono font-medium text-slate-500">{{ $client->created_at->format('d/m/Y') }}</td>
                                 <td class="px-6 py-3.5 text-right">
                                     <div class="flex items-center justify-end gap-1.5 transition-opacity" onclick="event.stopPropagation();">
+                                        <button onclick="confirmRegisterConsumption({{ $client->id }}, '{{ addslashes($client->name) }}')" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/50 flex items-center justify-center hover:bg-emerald-100 transition-all" title="Registrar Consumo Hoje">
+                                            <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                                        </button>
                                         <a href="{{ route('clients.edit', $client) }}" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200/50 flex items-center justify-center hover:bg-blue-100 transition-all" title="Editar">
                                             <span class="material-symbols-outlined text-[16px]">edit</span>
                                         </a>
@@ -199,6 +202,32 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="px-6 py-2.5 bg-rose-600 text-white rounded-lg text-sm font-bold shadow-xs hover:bg-rose-700 active:scale-95 transition-all">Sim, Excluir</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Consumo -->
+    <div id="modal-client-consumption" class="fixed inset-0 z-[100] hidden">
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal('modal-client-consumption')"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md relative animate-reveal-up">
+                <div class="p-6 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+                        <span class="material-symbols-outlined text-[32px]">check_circle</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">Registrar Consumo</h3>
+                    <p class="text-slate-500 text-sm">Deseja registrar um consumo <strong>HOJE</strong> para o cliente <strong id="consumption-client-name" class="text-slate-900"></strong>?</p>
+                    <p class="text-[10px] font-bold text-emerald-600 font-mono uppercase tracking-widest bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200">
+                        Isso habilitará o cliente para o sorteio deste mês.
+                    </p>
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button type="button" onclick="closeModal('modal-client-consumption')" class="px-4 py-2.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-200 transition-all">Cancelar</button>
+                        <form id="form-client-consumption" method="POST">
+                            @csrf
+                            <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-xs hover:bg-emerald-700 active:scale-95 transition-all">Sim, Registrar</button>
                         </form>
                     </div>
                 </div>
@@ -306,15 +335,27 @@
 
     function confirmDelete(id, name) {
         document.getElementById('delete-client-name').textContent = name;
-        document.getElementById('form-client-delete').action = '/clients/' + id;
+        document.getElementById('form-client-delete').action = '/admin/clients/' + id;
         openModal('modal-client-delete');
     }
 
-    // Client Search with Debounce (150ms)
+    function confirmRegisterConsumption(id, name) {
+        document.getElementById('consumption-client-name').textContent = name;
+        document.getElementById('form-client-consumption').action = '/admin/clients/' + id + '/register-consumption';
+        openModal('modal-client-consumption');
+    }
+
+    // Client Search with Debounce (800ms)
     (function() {
         let timer = null;
         const searchInput = document.getElementById('client-search');
         if (!searchInput) return;
+
+        // Focar no final do texto se houver pesquisa ativa
+        if (searchInput.value.length > 0) {
+            searchInput.focus();
+            searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+        }
 
         searchInput.addEventListener('input', function() {
             clearTimeout(timer);
@@ -329,7 +370,23 @@
                 // Reset to page 1 on new search
                 currentUrl.searchParams.delete('page');
                 window.location.href = currentUrl.toString();
-            }, 150);
+            }, 800);
+        });
+
+        // Permitir busca imediata ao apertar Enter
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(timer);
+                const query = searchInput.value.trim();
+                const currentUrl = new URL(window.location.href);
+                if (query.length > 0) {
+                    currentUrl.searchParams.set('search', query);
+                } else {
+                    currentUrl.searchParams.delete('search');
+                }
+                currentUrl.searchParams.delete('page');
+                window.location.href = currentUrl.toString();
+            }
         });
 
         // Per Page Select

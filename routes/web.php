@@ -61,6 +61,7 @@ Route::prefix('admin')->group(function () {
         Route::get('clients/search', [ClientController::class, 'search'])->name('clients.search');
         Route::get('clients/{client}/history', [ClientController::class, 'history'])->name('clients.history');
         Route::post('clients/claim-prize/{ticket}', [ClientController::class, 'claimPrize'])->name('clients.claim_prize');
+        Route::post('clients/{client}/register-consumption', [ClientController::class, 'registerConsumption'])->name('clients.register-consumption');
         Route::resource('clients', ClientController::class)->except(['show']);
 
         // ----------------------------------------------------------

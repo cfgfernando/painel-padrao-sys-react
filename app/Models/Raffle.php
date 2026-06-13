@@ -109,10 +109,22 @@ class Raffle extends Model
 
         $query = Client::active();
 
-        // Filtro de qualificação temporal (baseado no last_service_date como última visita real)
-        if ($this->qualification_days_limit) {
-            $query->where('last_service_date', '>=', now()->subDays($this->qualification_days_limit));
-        }
+        // Referência para o "mês do sorteio" (data programada, início ou criação)
+        $referenceDate = $this->draw_scheduled_at ?? $this->starts_at ?? $this->created_at;
+        
+        $query->where(function ($q) use ($referenceDate) {
+            // Condição 1: Clientes VIP ganham incondicionalmente
+            $q->where('category', 'vip_monthly');
+            
+            // Condição 2: Clientes Regulares apenas se consumiram no mês do sorteio
+            if ($referenceDate) {
+                $q->orWhere(function ($sub) use ($referenceDate) {
+                    $sub->where('category', '!=', 'vip_monthly')
+                        ->whereMonth('last_service_date', $referenceDate->month)
+                        ->whereYear('last_service_date', $referenceDate->year);
+                });
+            }
+        });
 
         $clients = $query->get();
         $ticketCount = 0;

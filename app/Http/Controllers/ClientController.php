@@ -26,9 +26,18 @@ class ClientController extends Controller
         }
 
         if ($search = $request->get('search')) {
-            $query->where(function ($q) use ($search) {
+            $cpfClean = preg_replace('/\D/', '', $search);
+            $query->where(function ($q) use ($search, $cpfClean) {
                 $q->where('name', 'LIKE', "%{$search}%")
                   ->orWhere('phone', 'LIKE', "%{$search}%");
+                  
+                if (!empty($cpfClean)) {
+                    $q->orWhere('phone', 'LIKE', "%{$cpfClean}%");
+                }
+                  
+                if (strlen($cpfClean) === 11) {
+                    $q->orWhere('cpf_hash', Client::hashCpf($cpfClean));
+                }
             });
         }
 
@@ -53,10 +62,20 @@ class ClientController extends Controller
             return response()->json([]);
         }
 
+        $cpfClean = preg_replace('/\D/', '', $search);
+
         $clients = Client::active()
-            ->where(function ($q) use ($search) {
+            ->where(function ($q) use ($search, $cpfClean) {
                 $q->where('name', 'LIKE', "%{$search}%")
                   ->orWhere('phone', 'LIKE', "%{$search}%");
+                  
+                if (!empty($cpfClean)) {
+                    $q->orWhere('phone', 'LIKE', "%{$cpfClean}%");
+                }
+                  
+                if (strlen($cpfClean) === 11) {
+                    $q->orWhere('cpf_hash', Client::hashCpf($cpfClean));
+                }
             })
             ->take(20)
             ->get(['id', 'name', 'phone', 'category']);
@@ -121,6 +140,20 @@ class ClientController extends Controller
     {
         $ticket->update(['prize_claimed_at' => now()]);
         return redirect()->back()->with('success', 'Retirada de brinde registrada com sucesso!');
+    }
+
+    public function registerConsumption(Client $client): RedirectResponse
+    {
+        $client->update(['last_service_date' => now()]);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'Consumo Registrado',
+            'details' => "Consumo de hoje (" . now()->format('d/m/Y') . ") registrado para o cliente \"{$client->name}\".",
+        ]);
+
+        return redirect()->back()
+            ->with('success', "Consumo registrado com sucesso para {$client->name} hoje!");
     }
 
     public function update(Request $request, Client $client): RedirectResponse
