@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 Schedule::command('raffles:auto-draw')->everyMinute();
 Schedule::command('notifications:birthday')->dailyAt('08:00');
 Schedule::command('notifications:inactivity')->dailyAt('09:00');
+Schedule::command('analytics:snapshot')->dailyAt('00:05');

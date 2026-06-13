@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Admin\SystemSettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +64,12 @@ Route::prefix('admin')->group(function () {
         Route::post('clients/claim-prize/{ticket}', [ClientController::class, 'claimPrize'])->name('clients.claim_prize');
         Route::post('clients/{client}/register-consumption', [ClientController::class, 'registerConsumption'])->name('clients.register-consumption');
         Route::resource('clients', ClientController::class)->except(['show']);
+
+        // Appointments
+        Route::resource('appointments', AppointmentController::class)->except(['show']);
+
+        // Analytics
+        Route::get('analytics', [\App\Http\Controllers\AnalyticsController::class, 'index'])->name('analytics.index');
 
         // ----------------------------------------------------------
         // MÓDULO 2: MOTOR DE SORTEIOS

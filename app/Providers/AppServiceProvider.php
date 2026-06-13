@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use App\Models\Appointment;
+use App\Observers\AppointmentObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -49,5 +52,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Paginator::useTailwind();
+        Appointment::observe(AppointmentObserver::class);
     }
 }
