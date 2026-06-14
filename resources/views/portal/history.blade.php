@@ -5,11 +5,34 @@
 @section('content')
 <section class="pt-32 md:pt-40 pb-24 md:pb-32 bg-[#121412]">
     <div class="max-w-[1280px] mx-auto px-6 md:px-12">
+        
+        {{-- Legacy Section --}}
+        <div class="mb-32 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="relative fade-reveal">
+                <div class="relative aspect-square rounded-none overflow-hidden">
+                    <img alt="Sophisticated Gentleman" class="w-full h-full object-cover" src="{{ asset($settings['history_page_legacy_image']->value ?? 'images/portal/winner3.jpg') }}">
+                </div>
+                <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 p-8 bg-[#0d0f0d]/90 backdrop-blur-md border border-[#f2ca50]/20 rounded-none max-w-xs shadow-2xl z-10">
+                    <p class="font-headline italic text-[#F4F3EF] text-2xl leading-relaxed">
+                        "{{ $settings['history_page_legacy_quote']->value ?? 'A elegância é a única beleza que nunca desaparece.' }}"
+                    </p>
+                </div>
+            </div>
+            <div class="fade-reveal" style="transition-delay: 200ms">
+                <span class="text-[#f2ca50] font-bold tracking-widest uppercase text-[12px] block mb-4">{{ $settings['history_page_legacy_badge']->value ?? 'NOSSA PEREGRINAÇÃO' }}</span>
+                <h2 class="font-headline text-4xl md:text-5xl text-[#F4F3EF] mb-8">{{ $settings['history_page_legacy_title']->value ?? 'Um Legado de Estilo' }}</h2>
+                <div class="space-y-6 text-[#d0c5af] text-lg leading-relaxed">
+                    <p>{{ $settings['history_page_legacy_text1']->value ?? 'Fundada sobre os pilares da tradição europeia, a Barbearia Peregrinos nasceu de uma busca incessante pela excelência no ofício da barbearia clássica.' }}</p>
+                    <p>{{ $settings['history_page_legacy_text2']->value ?? 'Cada cadeira em nosso espaço conta uma história de precisão. Não apenas cortamos cabelos; preservamos uma herança de cuidado masculino que atravessa gerações.' }}</p>
+                </div>
+            </div>
+        </div>
+
         {{-- Section Header --}}
         <div class="max-w-2xl mb-20 fade-reveal">
-            <span class="text-[#f2ca50] font-bold tracking-[0.4em] uppercase text-[12px] block mb-4">NOSSA PEREGRINAÇÃO</span>
-            <h1 class="font-headline text-4xl md:text-6xl text-[#F4F3EF] mb-6">Galeria de Legados</h1>
-            <p class="text-[#d0c5af] text-lg leading-relaxed">Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.</p>
+            <span class="text-[#f2ca50] font-bold tracking-[0.4em] uppercase text-[12px] block mb-4">{{ $settings['history_page_badge']->value ?? 'NOSSA PEREGRINAÇÃO' }}</span>
+            <h1 class="font-headline text-4xl md:text-6xl text-[#F4F3EF] mb-6">{{ $settings['history_page_title']->value ?? 'Galeria de Legados' }}</h1>
+            <p class="text-[#d0c5af] text-lg leading-relaxed">{{ $settings['history_page_subtitle']->value ?? 'Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.' }}</p>
         </div>
 
         {{-- Winners Gallery --}}
@@ -68,28 +91,6 @@
             @endforeach
         </div>
         @endif
-
-        {{-- Legacy Section --}}
-        <div class="mt-32 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-            <div class="relative fade-reveal">
-                <div class="relative aspect-square rounded-none overflow-hidden">
-                    <img alt="Sophisticated Gentleman" class="w-full h-full object-cover" src="{{ asset('images/portal/winner3.jpg') }}">
-                </div>
-                <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 p-8 bg-[#0d0f0d]/90 backdrop-blur-md border border-[#f2ca50]/20 rounded-none max-w-xs shadow-2xl z-10">
-                    <p class="font-headline italic text-[#F4F3EF] text-2xl leading-relaxed">
-                        "A elegância é a única beleza que nunca desaparece."
-                    </p>
-                </div>
-            </div>
-            <div class="fade-reveal" style="transition-delay: 200ms">
-                <span class="text-[#f2ca50] font-bold tracking-widest uppercase text-[12px] block mb-4">NOSSA PEREGRINAÇÃO</span>
-                <h2 class="font-headline text-4xl md:text-5xl text-[#F4F3EF] mb-8">Um Legado de Estilo</h2>
-                <div class="space-y-6 text-[#d0c5af] text-lg leading-relaxed">
-                    <p>Fundada sobre os pilares da tradição europeia, a Barbearia Peregrinos nasceu de uma busca incessante pela excelência no ofício da barbearia clássica.</p>
-                    <p>Cada cadeira em nosso espaço conta uma história de precisão. Não apenas cortamos cabelos; preservamos uma herança de cuidado masculino que atravessa gerações.</p>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
 @endsection
