@@ -147,7 +147,6 @@
         <script>setTimeout(() => document.getElementById('flash-success')?.remove(), 4000);</script>
     @endif
 
-    @push('scripts')
     <script>
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.body.style.overflow = ''; }
@@ -162,5 +161,4 @@
         openModal('modal-service-edit');
     }
     </script>
-    @endpush
 </x-app-layout>

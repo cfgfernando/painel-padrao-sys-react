@@ -12,6 +12,9 @@ class AppLayout extends Component
      */
     public function render(): View
     {
+        if (request()->header('HX-Request')) {
+            return view('layouts.htmx');
+        }
         return view('layouts.app');
     }
 }

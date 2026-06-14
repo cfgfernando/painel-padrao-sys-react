@@ -11,8 +11,12 @@
             <div class="flex items-center gap-3">
                 <button onclick="document.getElementById('modal-cadastro-link').classList.remove('hidden')" class="px-4 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-sm font-bold shadow-xs hover:bg-emerald-100 active:scale-95 transition-all flex items-center gap-2 uppercase tracking-widest cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">share</span>
-                    Link Autocadastro
+                    Link
                 </button>
+                <a href="{{ route('clients.qrcode') }}" class="px-4 py-2.5 bg-slate-800 text-white border border-slate-700 rounded-lg text-sm font-bold shadow-xs hover:bg-slate-900 active:scale-95 transition-all flex items-center gap-2 uppercase tracking-widest cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">qr_code</span>
+                    QR Code
+                </a>
                 <a href="{{ route('clients.create') }}" class="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-xs hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-2 uppercase tracking-widest cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">person_add</span>
                     Novo Cliente
@@ -294,7 +298,6 @@
         </div>
     </div>
 
-    @push('scripts')
     <script>
         function copiarLinkCadastro() {
             var input = document.getElementById("cadastro-url");
@@ -401,5 +404,4 @@
         }
     })();
     </script>
-    @endpush
 </x-app-layout>

@@ -83,6 +83,12 @@ class ClientController extends Controller
         return response()->json($clients);
     }
 
+    public function qrcode(): View
+    {
+        $url = route('portal.register');
+        return view('clients.qrcode', compact('url'));
+    }
+
     public function create(): View
     {
         $barbers = \App\Models\Professional::active()->ordered()->get();

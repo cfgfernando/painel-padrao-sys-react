@@ -1,3 +1,6 @@
+@if(request()->header('HX-Request'))
+    @include('layouts.htmx')
+@else
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -623,3 +626,4 @@
     @stack('scripts')
 </body>
 </html>
+@endif
