@@ -49,15 +49,17 @@ class AnalyticsRepository
     public function getClientsGrowthData(Carbon $start, Carbon $end)
     {
         // Evolução de cadastros de clientes
-        $clients = Client::select(
-            DB::raw('DATE(created_at) as date'),
-            DB::raw('COUNT(id) as count')
-        )
+        $clients = DB::table('clients')
+            ->select(
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('COUNT(id) as count')
+            )
             ->whereBetween('created_at', [$start, $end])
+            ->whereNull('deleted_at')
             ->groupBy(DB::raw('DATE(created_at)'))
             ->orderBy('date', 'asc')
             ->get();
 
-        return $clients->toArray();
+        return json_decode(json_encode($clients), true);
     }
 }
