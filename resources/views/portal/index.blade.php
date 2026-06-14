@@ -1,6 +1,5 @@
 @extends('layouts.portal')
-@section('title', 'Heritage & Precise Care')
-@section('description', 'Barbearia Peregrinos — O refúgio do homem moderno. Serviços premium de barbearia clássica, grooming artesanal e sorteios exclusivos.')
+@section('description', 'Barbearia Peregrinos — O refúgio do homem moderno.')
 
 @section('content')
 {{-- ==================== HERO SECTION ==================== --}}

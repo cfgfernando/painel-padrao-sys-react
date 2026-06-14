@@ -23,8 +23,18 @@ class SystemSettingController extends Controller
             if ($setting) {
                 // Se for arquivo (tipo imagem/logo)
                 if ($request->hasFile($key) && $setting->type === 'image') {
-                    $path = $request->file($key)->store('settings', 'public');
-                    $value = '/storage/' . $path;
+                    $file = $request->file($key);
+                    if ($file->isValid() && $file->getPathname()) {
+                        $filename = $key . '_' . time() . '.' . $file->getClientOriginalExtension();
+                        $file->move(public_path('images/settings'), $filename);
+                        $value = '/images/settings/' . $filename;
+                    } else {
+                        // Se o upload falhar ou estiver vazio, ignora e mantém a imagem atual
+                        $value = $setting->value;
+                    }
+                } elseif ($setting->type === 'image') {
+                    // Mantém o valor atual se não houver novo arquivo enviado
+                    $value = $setting->value;
                 }
                 
                 $setting->value = $value;

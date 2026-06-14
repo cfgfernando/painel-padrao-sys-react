@@ -26,12 +26,18 @@ class PortalContentController extends Controller
                 // Tratamento para uploads de arquivos
                 if ($request->hasFile($key) && $setting->type === 'image') {
                     $file = $request->file($key);
-                    $filename = $key . '_' . time() . '.' . $file->getClientOriginalExtension();
-                    
-                    // Move diretamente para public/images/portal para simplificar
-                    $file->move(public_path('images/portal'), $filename);
-                    
-                    $value = '/images/portal/' . $filename;
+                    if ($file->isValid()) {
+                        $filename = $key . '_' . time() . '.' . $file->getClientOriginalExtension();
+                        
+                        // Move diretamente para public/images/portal para simplificar
+                        $file->move(public_path('images/portal'), $filename);
+                        
+                        $value = '/images/portal/' . $filename;
+                    } else {
+                        $value = $setting->value;
+                    }
+                } elseif ($setting->type === 'image') {
+                    $value = $setting->value;
                 }
                 
                 $setting->update(['value' => $value]);
