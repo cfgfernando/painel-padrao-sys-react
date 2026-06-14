@@ -10,20 +10,20 @@
         <div class="mb-32 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             <div class="relative fade-reveal">
                 <div class="relative aspect-square rounded-none overflow-hidden">
-                    <img alt="Sophisticated Gentleman" class="w-full h-full object-cover" src="{{ asset($settings['history_page_legacy_image']->value ?? 'images/portal/winner3.jpg') }}">
+                    <img alt="Sophisticated Gentleman" class="w-full h-full object-cover" src="{{ asset($settings['history_image']->value ?? 'images/portal/winner3.jpg') }}">
                 </div>
                 <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 p-8 bg-[#0d0f0d]/90 backdrop-blur-md border border-[#f2ca50]/20 rounded-none max-w-xs shadow-2xl z-10">
                     <p class="font-headline italic text-[#F4F3EF] text-2xl leading-relaxed">
-                        "{{ $settings['history_page_legacy_quote']->value ?? 'A elegância é a única beleza que nunca desaparece.' }}"
+                        "{{ $settings['history_quote']->value ?? 'A elegância é a única beleza que nunca desaparece.' }}"
                     </p>
                 </div>
             </div>
             <div class="fade-reveal" style="transition-delay: 200ms">
-                <span class="text-[#f2ca50] font-bold tracking-widest uppercase text-[12px] block mb-4">{{ $settings['history_page_legacy_badge']->value ?? 'NOSSA PEREGRINAÇÃO' }}</span>
-                <h2 class="font-headline text-4xl md:text-5xl text-[#F4F3EF] mb-8">{{ $settings['history_page_legacy_title']->value ?? 'Um Legado de Estilo' }}</h2>
+                <span class="text-[#f2ca50] font-bold tracking-widest uppercase text-[12px] block mb-4">{{ $settings['history_badge']->value ?? 'NOSSA PEREGRINAÇÃO' }}</span>
+                <h2 class="font-headline text-4xl md:text-5xl text-[#F4F3EF] mb-8">{{ $settings['history_title']->value ?? 'Um Legado de Estilo' }}</h2>
                 <div class="space-y-6 text-[#d0c5af] text-lg leading-relaxed">
-                    <p>{{ $settings['history_page_legacy_text1']->value ?? 'Fundada sobre os pilares da tradição europeia, a Barbearia Peregrinos nasceu de uma busca incessante pela excelência no ofício da barbearia clássica.' }}</p>
-                    <p>{{ $settings['history_page_legacy_text2']->value ?? 'Cada cadeira em nosso espaço conta uma história de precisão. Não apenas cortamos cabelos; preservamos uma herança de cuidado masculino que atravessa gerações.' }}</p>
+                    <p>{{ $settings['history_text1']->value ?? 'Fundada sobre os pilares da tradição europeia, a Barbearia Peregrinos nasceu de uma busca incessante pela excelência no ofício da barbearia clássica.' }}</p>
+                    <p>{{ $settings['history_text2']->value ?? 'Cada cadeira em nosso espaço conta uma história de precisão. Não apenas cortamos cabelos; preservamos uma herança de cuidado masculino que atravessa gerações.' }}</p>
                 </div>
             </div>
         </div>

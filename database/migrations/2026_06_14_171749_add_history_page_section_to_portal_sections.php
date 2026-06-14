@@ -30,13 +30,7 @@ return new class extends Migration
         $settings = [
             ['key' => 'history_page_badge', 'value' => 'NOSSA PEREGRINAÇÃO', 'type' => 'string', 'label' => 'Tagline/Badge do Topo', 'group' => 'history_page'],
             ['key' => 'history_page_title', 'value' => 'Galeria de Legados', 'type' => 'string', 'label' => 'Título da Página', 'group' => 'history_page'],
-            ['key' => 'history_page_subtitle', 'value' => 'Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.', 'type' => 'text', 'label' => 'Subtítulo da Página', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_badge', 'value' => 'NOSSA PEREGRINAÇÃO', 'type' => 'string', 'label' => 'Tagline/Badge do Legado', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_title', 'value' => 'Um Legado de Estilo', 'type' => 'string', 'label' => 'Título do Legado', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_text1', 'value' => 'Fundada sobre os pilares da tradição europeia, a Barbearia Peregrinos nasceu de uma busca incessante pela excelência no ofício da barbearia clássica.', 'type' => 'text', 'label' => 'Legado (Parágrafo 1)', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_text2', 'value' => 'Cada cadeira em nosso espaço conta uma história de precisão. Não apenas cortamos cabelos; preservamos uma herança de cuidado masculino que atravessa gerações.', 'type' => 'text', 'label' => 'Legado (Parágrafo 2)', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_quote', 'value' => 'A elegância é a única beleza que nunca desaparece.', 'type' => 'string', 'label' => 'Citação do Legado', 'group' => 'history_page'],
-            ['key' => 'history_page_legacy_image', 'value' => '/images/portal/winner3.jpg', 'type' => 'image', 'label' => 'Imagem de História', 'group' => 'history_page']
+            ['key' => 'history_page_subtitle', 'value' => 'Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.', 'type' => 'text', 'label' => 'Subtítulo da Página', 'group' => 'history_page']
         ];
 
         foreach ($settings as $setting) {
