@@ -17,6 +17,7 @@ echo -e "${GREEN}      Iniciando Assistente de Deploy Laravel          ${NC}"
 echo -e "${GREEN}======================================================${NC}"
 
 # 1. Coletar Informações
+echo -e "\n${YELLOW}IMPORTANTE: Digite exatamente o mesmo nome da pasta que o seu subdomínio Apache já está apontando (DocumentRoot).${NC}"
 read -p "Digite o NOME DA PASTA onde o projeto ficara (ex: barber): " FOLDER_NAME
 if [ -z "$FOLDER_NAME" ]; then FOLDER_NAME="barber"; fi
 
@@ -90,5 +91,7 @@ fi
 echo -e "\n${GREEN}======================================================${NC}"
 echo -e "${GREEN} Deploy finalizado com sucesso na pasta '$FOLDER_NAME'! ${NC}"
 echo -e "${GREEN}======================================================${NC}"
-echo -e "Lembre-se de configurar o VirtualHost do Apache para apontar"
-echo -e "para a pasta: $(pwd)/public"
+echo -e "Como o seu subdomínio e HTTPS já estão configurados, apenas"
+echo -e "certifique-se de que o Apache está apontando para:"
+echo -e "-> $(pwd)/public"
+echo -e "Se precisar, ajuste o VirtualHost e dê um 'sudo systemctl reload apache2'"
