@@ -42,6 +42,12 @@ class SystemSettingsSeeder extends Seeder
                 'value' => '',
                 'type' => 'image',
                 'description' => 'URL para o logotipo na barra superior/lateral',
+            ],
+            [
+                'key' => 'site_favicon',
+                'value' => '',
+                'type' => 'image',
+                'description' => 'Favicon do Site (Ícone da Aba do Navegador)',
             ]
         ];
 

@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Portal') — Barbearia Peregrinos</title>
+    @php $site_favicon = \App\Models\SystemSetting::where('key', 'site_favicon')->value('value'); @endphp
+    <title>@yield('title', $settings['portal_title']->value ?? 'Portal') — {{ $settings['portal_title']->value ?? 'Peregrinos' }}</title>
+    @if(!empty($site_favicon))
+        <link rel="icon" href="{{ asset($site_favicon) }}">
+    @endif
     <meta name="description" content="@yield('description', 'O refúgio do homem moderno. Serviços premium, grooming artesanal e sorteios exclusivos.')">
 
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">

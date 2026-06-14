@@ -6,6 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel Administrativo Padrão') }} — @yield('title', 'Dashboard')</title>
+    
+    @if(!empty($systemSettings['site_favicon']))
+        <link rel="icon" href="{{ asset($systemSettings['site_favicon']) }}">
+    @endif
 
     <!-- Fonts (Local) -->
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
