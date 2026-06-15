@@ -54,7 +54,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'Admin' => 'Administrador',
             'User'  => 'Usuário Padrão',
-            default => $this->role,
+            default => (string) ($this->role ?? 'Sem Perfil'),
         };
     }
 }

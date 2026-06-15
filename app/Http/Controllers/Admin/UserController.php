@@ -13,7 +13,10 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::where('role', '!=', 'Servidor')->with('roles')->paginate(10);
+        $users = User::where(function($query) {
+            $query->where('role', '!=', 'Servidor')
+                  ->orWhereNull('role');
+        })->with('roles')->paginate(10);
         return view('admin.users.index', compact('users'));
     }
 
@@ -38,6 +41,7 @@ class UserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => $validated['roles'][0] ?? 'User',
         ]);
 
         if (isset($validated['roles'])) {
@@ -71,6 +75,7 @@ class UserController extends Controller
         $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'role' => $validated['roles'][0] ?? 'User',
         ];
 
         if (!empty($validated['password'])) {
