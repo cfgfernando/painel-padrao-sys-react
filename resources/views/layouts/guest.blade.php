@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Sistema Padrão') }}</title>
+        <title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel Administrativo') }}</title>
 
         <!-- Fonts (Local) -->
         <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
@@ -26,13 +26,19 @@
             <div class="relative z-10 w-full flex flex-col items-center py-12">
                 <div class="mb-8 text-center px-4">
                     <a href="/" class="flex flex-col items-center gap-3 group">
-                        <div class="w-14 h-14 bg-[#2563eb] rounded-xl flex items-center justify-center text-white text-2xl shadow-md shadow-[#2563eb]/10 transition-transform group-hover:scale-105 duration-300">
-                            <i class="fas fa-layer-group"></i>
-                        </div>
+                        @if(!empty($systemSettings['logo_url']))
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-md shadow-black/5 transition-transform group-hover:scale-105 duration-300">
+                                <img src="{{ $systemSettings['logo_url'] }}" alt="Logo" class="max-w-full max-h-full object-contain p-2">
+                            </div>
+                        @else
+                            <div class="w-14 h-14 bg-[#2563eb] rounded-xl flex items-center justify-center text-white text-2xl shadow-md shadow-[#2563eb]/10 transition-transform group-hover:scale-105 duration-300">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                        @endif
                         <h1 class="text-2xl font-bold text-slate-900 tracking-tight mt-3 font-sans">
-                            Sistema <span class="text-[#2563eb]">Padrão</span>
+                            {{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}
                         </h1>
-                        <p class="text-slate-400 font-black text-[10px] uppercase tracking-widest font-mono mt-1">Painel de Controle Administrativo</p>
+                        <p class="text-slate-400 font-black text-[10px] uppercase tracking-widest font-mono mt-1">Acesso Restrito</p>
                     </a>
                 </div>
 
@@ -44,7 +50,7 @@
                 </div>
 
                 <div class="mt-8 text-center text-slate-400 text-xs font-mono">
-                    &copy; {{ date('Y') }} Sistema Padrão. <span class="text-[#2563eb]/70 font-bold">Tecnologia e Performance.</span>
+                    &copy; {{ date('Y') }} {{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}. <span class="text-[#2563eb]/70 font-bold">Tecnologia e Performance.</span>
                 </div>
             </div>
         </div>
