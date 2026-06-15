@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php $site_favicon = \App\Models\SystemSetting::where('key', 'site_favicon')->value('value'); @endphp
-    <title>@hasSection('title')@yield('title') — @endif{{ $settings['portal_title']->value ?? 'Peregrinos' }}</title>
+    <title>@hasSection('title')@yield('title') — @endif{{ $settings['portal_title']->value ?? 'Portal do Cliente' }}</title>
     @if(!empty($site_favicon))
         <link rel="icon" href="{{ asset($site_favicon) }}">
     @endif

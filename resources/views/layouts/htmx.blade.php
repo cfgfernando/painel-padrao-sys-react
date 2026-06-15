@@ -1,4 +1,4 @@
-<title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel') }} — @yield('title', 'Dashboard')</title>
+<title>{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }} — @yield('title', 'Dashboard')</title>
 
 <div id="main-content" class="p-6 md:p-10 max-w-[1600px] mx-auto w-full transition-opacity duration-300 flex flex-col min-h-[calc(100vh-64px)]"
      hx-target="#main-content"

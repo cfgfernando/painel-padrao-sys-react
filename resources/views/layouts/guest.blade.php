@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel Administrativo') }}</title>
+        <title>{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</title>
 
         <!-- Fonts (Local) -->
         <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">

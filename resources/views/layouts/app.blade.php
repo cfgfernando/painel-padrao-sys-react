@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $systemSettings['system_name'] ?? config('app.name', 'Painel Administrativo Padrão') }} — @yield('title', 'Dashboard')</title>
+    <title>{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }} — @yield('title', 'Dashboard')</title>
     
     @if(!empty($systemSettings['site_favicon']))
         <link rel="icon" href="{{ asset($systemSettings['site_favicon']) }}">
