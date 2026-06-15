@@ -414,7 +414,7 @@
 
             <!-- Logout -->
             <div class="pt-4 px-2">
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" hx-boost="false">
                     @csrf
                     <button type="submit"
                             class="nav-item w-full nav-item-danger">
