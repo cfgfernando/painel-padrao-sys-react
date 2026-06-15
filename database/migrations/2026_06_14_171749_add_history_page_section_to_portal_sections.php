@@ -28,9 +28,9 @@ return new class extends Migration
         }
 
         $settings = [
-            ['key' => 'history_page_badge', 'value' => 'NOSSA PEREGRINAÇÃO', 'type' => 'string', 'label' => 'Tagline/Badge do Topo', 'group' => 'history_page'],
-            ['key' => 'history_page_title', 'value' => 'Galeria de Legados', 'type' => 'string', 'label' => 'Título da Página', 'group' => 'history_page'],
-            ['key' => 'history_page_subtitle', 'value' => 'Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.', 'type' => 'text', 'label' => 'Subtítulo da Página', 'group' => 'history_page']
+            ['key' => 'history_page_badge', 'value' => 'NOSSA PEREGRINAÇÃO', 'type' => 'string', 'label' => 'Tagline/Badge do Topo'],
+            ['key' => 'history_page_title', 'value' => 'Galeria de Legados', 'type' => 'string', 'label' => 'Título da Página'],
+            ['key' => 'history_page_subtitle', 'value' => 'Cada ganhador, uma história. Cada prêmio, um legado. Registros auditados e verificáveis por todos.', 'type' => 'text', 'label' => 'Subtítulo da Página']
         ];
 
         foreach ($settings as $setting) {
