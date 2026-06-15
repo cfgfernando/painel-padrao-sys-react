@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/v1/integration/*',
         ]);
 
+        $middleware->redirectUsersTo('/admin/dashboard');
+        $middleware->redirectGuestsTo('/login');
+
         // Alias do Middleware RBAC: uso nas rotas via ->middleware('role:Admin,Supervisor')
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
