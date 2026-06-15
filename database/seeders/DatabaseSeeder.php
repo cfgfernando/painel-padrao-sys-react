@@ -34,9 +34,15 @@ class DatabaseSeeder extends Seeder
 
         // 4. Popular os Menus e Categorias
         $this->call(MenuSeeder::class);
+        $this->call(BarberMenuSeeder::class);
 
         // 5. Popular Configurações de Sistema Genérico
         $this->call(SystemSettingsSeeder::class);
+
+        // 6. Popular Dados do Portal Público e Sorteios
+        $this->call(PortalSettingsSeeder::class);
+        $this->call(PortalMenuSeeder::class);
+        $this->call(BarberRaffleSeeder::class);
 
         $this->command->info('Seeding do Painel Administrativo Base concluído com sucesso!');
     }
