@@ -20,6 +20,7 @@
                 <tr class="bg-slate-50 border-b border-slate-100">
                     <th class="px-8 py-5 text-[10px] font-black text-primary-light uppercase tracking-widest">Usuário</th>
                     <th class="px-8 py-5 text-[10px] font-black text-primary-light uppercase tracking-widest">Ação</th>
+                    <th class="px-8 py-5 text-[10px] font-black text-primary-light uppercase tracking-widest">Endereço IP</th>
                     <th class="px-8 py-5 text-[10px] font-black text-primary-light uppercase tracking-widest">Detalhes</th>
                     <th class="px-8 py-5 text-[10px] font-black text-primary-light uppercase tracking-widest text-right">Data/Hora</th>
                 </tr>
@@ -41,10 +42,14 @@
                                 if (str_contains($log->action, 'CREATE')) $colorClass = 'bg-emerald-50 text-emerald-600 border-emerald-100';
                                 if (str_contains($log->action, 'UPDATE')) $colorClass = 'bg-amber-50 text-amber-600 border-amber-100';
                                 if (str_contains($log->action, 'DELETE')) $colorClass = 'bg-rose-50 text-rose-600 border-rose-100';
+                                if (str_contains($log->action, 'LOGIN')) $colorClass = 'bg-blue-50 text-blue-600 border-blue-100';
                             @endphp
                             <span class="px-3 py-1 rounded-lg text-[10px] font-black border {{ $colorClass }} uppercase tracking-wider">
                                 {{ $log->action }}
                             </span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <code class="text-[10px] font-black text-slate-500 bg-slate-100 border border-slate-200 px-3 py-1 rounded">{{ $log->ip_address }}</code>
                         </td>
                         <td class="px-8 py-5">
                             <button onclick="showDetails('{{ addslashes(json_encode($log->description)) }}')" class="text-xs font-medium text-accent hover:underline flex items-center gap-2">
