@@ -20,7 +20,18 @@ class EnsureRole
     {
         $user = $request->user();
 
-        if (! $user || ! in_array($user->role, $roles)) {
+        if (! $user) {
+            abort(403, 'Acesso não autorizado. Seu perfil não tem permissão para esta ação.');
+        }
+
+        $map = [
+            'Administrador' => 'Admin',
+            'Usuário Padrão' => 'User',
+        ];
+
+        $userRole = $map[$user->role] ?? $user->role;
+
+        if (! in_array($userRole, $roles)) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Acesso não autorizado para este perfil.',

@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
         // Registro de Gates RBAC Core
         // =====================================================================
         Gate::define('view-audit-logs', function ($user) {
-            return $user->role === 'Admin';
+            return $user->role === 'Admin' || $user->role === 'Administrador';
         });
 
         // ---------------------------------------------------------------------

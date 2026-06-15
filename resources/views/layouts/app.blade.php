@@ -349,7 +349,7 @@
                     </p>
 
                     @foreach($category->items as $item)
-                        @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->role === 'Admin')))
+                        @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->isAdmin())))
                             @php
                                 $itemUrlClean = trim($item->url, '/');
                                 $isActive = request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*');
@@ -376,14 +376,14 @@
             @endif
 
             {{-- Portal Público (Fixo para Admins) --}}
-            @if(Auth::user() && Auth::user()->role === 'Admin')
+            @if(Auth::user() && Auth::user()->isAdmin())
                 <p class="px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono">Portal Público</p>
                 
                 @if(isset($menuCategories))
                     @php $catalogo = $menuCategories->firstWhere('name', 'CATÁLOGO'); @endphp
                     @if($catalogo && $catalogo->items)
                         @foreach($catalogo->items as $item)
-                            @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->role === 'Admin')))
+                            @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->isAdmin())))
                                 @php
                                     $itemUrlClean = trim($item->url, '/');
                                     $isActive = request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*');
