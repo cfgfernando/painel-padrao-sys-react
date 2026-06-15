@@ -5,10 +5,17 @@ namespace Database\Seeders;
 use App\Models\PortalMenu;
 use Illuminate\Database\Seeder;
 
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+
 class PortalMenuSeeder extends Seeder
 {
     public function run(): void
     {
+        Schema::disableForeignKeyConstraints();
+        DB::table('portal_menus')->truncate();
+        Schema::enableForeignKeyConstraints();
+
         $menus = [
             // Header Left
             ['label' => 'Serviços', 'url' => 'portal.services', 'icon' => null, 'position' => 'header_left', 'order' => 1],
