@@ -23,7 +23,7 @@
                 <thead class="bg-black/20 text-neutral-600 text-[9px] uppercase font-black tracking-widest">
                     <tr>
                         <th class="px-12 py-6">Evento / Operador</th>
-                        <th class="px-12 py-6">Objeto Afetado</th>
+                        <th class="px-12 py-6">Detalhes</th>
                         <th class="px-12 py-6">Endereço IP</th>
                         <th class="px-12 py-6">Timestamp</th>
                         <th class="px-12 py-6 text-right">Ações</th>
@@ -35,27 +35,36 @@
                         <td class="px-12 py-8">
                             <div class="flex items-center gap-6">
                                 @php
+                                    // Extract the primary action verb (CREATE, UPDATE, DELETE, etc)
+                                    $actionType = explode('_', $audit->action)[0] ?? 'LOG';
+                                    
                                     $eventColors = [
-                                        'created' => 'border-accent text-accent',
-                                        'updated' => 'border-white text-title',
-                                        'deleted' => 'border-red-500 text-red-500',
+                                        'CREATE' => 'border-accent text-accent',
+                                        'UPDATE' => 'border-white text-title',
+                                        'DELETE' => 'border-red-500 text-red-500',
+                                        'LOGIN'  => 'border-blue-500 text-blue-500',
                                     ];
-                                    $eventColor = $eventColors[$audit->event] ?? 'border-neutral-700 text-neutral-500';
+                                    $eventColor = $eventColors[$actionType] ?? 'border-neutral-700 text-neutral-500';
                                 @endphp
                                 <div class="w-12 h-12 border {{ $eventColor }} flex items-center justify-center text-[9px] font-black uppercase group-hover:bg-current group-hover:text-black transition-all">
-                                    {{ substr($audit->event, 0, 3) }}
+                                    {{ substr($actionType, 0, 3) }}
                                 </div>
                                 <div>
                                     <div class="text-xs font-black text-title uppercase tracking-widest">{{ $audit->user->name ?? 'SYSTEM' }}</div>
-                                    <div class="text-[9px] font-bold text-neutral-600 uppercase tracking-widest">{{ $audit->event }}</div>
+                                    <div class="text-[9px] font-bold text-neutral-600 uppercase tracking-widest">{{ $audit->action }}</div>
                                 </div>
                             </div>
                         </td>
                         <td class="px-12 py-8">
-                            <span class="text-[10px] font-black text-title uppercase tracking-widest">
-                                {{ class_basename($audit->auditable_type) }}
+                            <span class="text-[10px] font-black text-title tracking-widest">
+                                @if(is_array($audit->description) && isset($audit->description['name']))
+                                    {{ $audit->description['name'] }}
+                                @elseif(is_array($audit->description))
+                                    Dados registrados
+                                @else
+                                    {{ $audit->description ?? 'Sem detalhes' }}
+                                @endif
                             </span>
-                            <span class="text-[9px] font-bold text-accent ml-2">#{{ $audit->auditable_id }}</span>
                         </td>
                         <td class="px-12 py-8">
                             <code class="text-[10px] font-black text-neutral-500 bg-neutral-900 border border-white/5 px-3 py-1">{{ $audit->ip_address }}</code>

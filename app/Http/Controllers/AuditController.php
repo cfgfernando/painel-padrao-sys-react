@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use OwenIt\Auditing\Models\Audit;
+use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\View\View;
 
 class AuditController extends Controller
@@ -16,10 +17,10 @@ class AuditController extends Controller
     {
         $this->authorize('view-audit-logs', User::class);
 
-        $audits = Audit::with('user')
+        $audits = AuditLog::with('user')
             ->orderBy('created_at', 'desc')
-            ->when($request->auditable_type, function($q) use ($request) {
-                return $q->where('auditable_type', 'LIKE', '%' . $request->auditable_type . '%');
+            ->when($request->action, function($q) use ($request) {
+                return $q->where('action', 'LIKE', '%' . $request->action . '%');
             })
             ->when($request->user_id, function($q) use ($request) {
                 return $q->where('user_id', $request->user_id);
@@ -32,7 +33,7 @@ class AuditController extends Controller
     /**
      * Exibe detalhes de uma auditoria específica (Old values vs New values).
      */
-    public function show(Audit $audit): View
+    public function show(AuditLog $audit): View
     {
         $this->authorize('view-audit-logs', User::class);
         
