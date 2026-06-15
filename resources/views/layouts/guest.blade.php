@@ -7,6 +7,17 @@
 
         <title>{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</title>
 
+        <!-- Open Graph / WhatsApp Sharing -->
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}">
+        <meta property="og:description" content="Acesse o {{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        @if(!empty($systemSettings['site_og_image']))
+            <meta property="og:image" content="{{ asset($systemSettings['site_og_image']) }}">
+        @elseif(!empty($systemSettings['logo_url']))
+            <meta property="og:image" content="{{ asset($systemSettings['logo_url']) }}">
+        @endif
+
         <!-- Fonts (Local) -->
         <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
         <!-- Font Awesome (Local) -->

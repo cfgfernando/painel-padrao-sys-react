@@ -8,6 +8,22 @@
     @if(!empty($site_favicon))
         <link rel="icon" href="{{ asset($site_favicon) }}">
     @endif
+
+    <!-- Open Graph / WhatsApp Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $settings['portal_title']->value ?? 'Portal do Cliente' }}">
+    <meta property="og:description" content="Agende seu horário no {{ $settings['portal_title']->value ?? 'Portal' }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @php
+        // Fetch site_og_image directly if needed, or check if it's already in $settings
+        $ogImage = \App\Models\SystemSetting::where('key', 'site_og_image')->value('value');
+        $logoImage = \App\Models\SystemSetting::where('key', 'logo_url')->value('value');
+    @endphp
+    @if(!empty($ogImage))
+        <meta property="og:image" content="{{ asset($ogImage) }}">
+    @elseif(!empty($logoImage))
+        <meta property="og:image" content="{{ asset($logoImage) }}">
+    @endif
     <meta name="description" content="@yield('description', 'O refúgio do homem moderno. Serviços premium, grooming artesanal e sorteios exclusivos.')">
 
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
