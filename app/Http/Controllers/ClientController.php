@@ -158,8 +158,42 @@ class ClientController extends Controller
             'details' => "Consumo de hoje (" . now()->format('d/m/Y') . ") registrado para o cliente \"{$client->name}\".",
         ]);
 
+        $msg = "Consumo registrado com sucesso para {$client->name} hoje!";
+
+        // Gera bilhete caso haja sorteio ativo e o cliente ainda não tenha
+        $raffle = \App\Models\Raffle::active()->first();
+        if ($raffle) {
+            $hasTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)
+                ->where('client_id', $client->id)
+                ->exists();
+
+            if (!$hasTicket) {
+                $qty = $client->category === 'vip_monthly' ? $raffle->tickets_vip : $raffle->tickets_regular;
+                $lastTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)->orderByDesc('index_position')->first();
+                $nextNumber = $lastTicket ? (int) substr($lastTicket->ticket_number, -4) + 1 : 1;
+                $indexPosition = $lastTicket ? $lastTicket->index_position + 1 : 0;
+                
+                $generatedMsg = [];
+                for ($i = 0; $i < $qty; $i++) {
+                    $ticketNumber = 'BR-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+                    \App\Models\RaffleTicket::create([
+                        'raffle_id'         => $raffle->id,
+                        'client_id'         => $client->id,
+                        'ticket_number'     => $ticketNumber,
+                        'index_position'    => $indexPosition,
+                        'is_valid_for_draw' => true,
+                    ]);
+                    $generatedMsg[] = $ticketNumber;
+                    $nextNumber++;
+                    $indexPosition++;
+                }
+
+                $msg .= " Como o cliente consumiu, " . $qty . " bilhete(s) do sorteio foram gerados: " . implode(', ', $generatedMsg) . ".";
+            }
+        }
+
         return redirect()->back()
-            ->with('success', "Consumo registrado com sucesso para {$client->name} hoje!");
+            ->with('success', $msg);
     }
 
     public function update(Request $request, Client $client): RedirectResponse

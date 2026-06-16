@@ -180,45 +180,10 @@ class PortalController extends Controller
             );
         }
 
-        // Tenta gerar bilhete se houver sorteio ativo
-        $raffle        = Raffle::active()->first();
-        $ticketMsg     = 'Cadastro realizado com sucesso!';
-        $ticketNumber  = null;
-        $raffleTitle   = null;
-        $prizeName     = null;
-
-        if ($raffle) {
-            $raffleTitle = $raffle->title;
-            $prizeName   = $raffle->prize_name;
-
-            $hasTicket = RaffleTicket::where('raffle_id', $raffle->id)
-                ->where('client_id', $client->id)
-                ->exists();
-
-            if (!$hasTicket) {
-                $lastTicket    = RaffleTicket::where('raffle_id', $raffle->id)->orderByDesc('index_position')->first();
-                $nextNumber    = $lastTicket ? (int) substr($lastTicket->ticket_number, -4) + 1 : 1;
-                $indexPosition = $lastTicket ? $lastTicket->index_position + 1 : 0;
-                $ticketNumber  = 'BR-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-
-                RaffleTicket::create([
-                    'raffle_id'         => $raffle->id,
-                    'client_id'         => $client->id,
-                    'ticket_number'     => $ticketNumber,
-                    'index_position'    => $indexPosition,
-                    'is_valid_for_draw' => true,
-                ]);
-                $ticketMsg = 'Cadastro realizado! Seu número da sorte é o ' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-            } else {
-                $ticketMsg = 'Você já possui um bilhete neste sorteio ativo.';
-            }
-        }
+        $ticketMsg = 'Cadastro realizado com sucesso! Venha consumir na barbearia para garantir seu bilhete do sorteio ativo.';
 
         return redirect()->route('portal.index')->with([
             'success'       => $ticketMsg,
-            'ticket_number' => $ticketNumber,
-            'raffle_title'  => $raffleTitle,
-            'prize_name'    => $prizeName,
         ]);
     }
 
