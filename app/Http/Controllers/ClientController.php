@@ -150,54 +150,59 @@ class ClientController extends Controller
 
     public function registerConsumption(Client $client): RedirectResponse
     {
-        $client->update(['last_service_date' => now()]);
+        try {
+            $client->update(['last_service_date' => now()]);
 
-        AuditLog::create([
-            'user_id' => auth()->id(),
-            'action' => 'Consumo Registrado',
-            'details' => "Consumo de hoje (" . now()->format('d/m/Y') . ") registrado para o cliente \"{$client->name}\".",
-        ]);
+            AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'Consumo Registrado',
+                'details' => "Consumo de hoje (" . now()->format('d/m/Y') . ") registrado para o cliente \"{$client->name}\".",
+            ]);
 
-        $msg = "Consumo registrado com sucesso para {$client->name} hoje!";
+            $msg = "Consumo registrado com sucesso para {$client->name} hoje!";
 
-        // Gera bilhete caso haja sorteio ativo e o cliente ainda não tenha
-        $raffle = \App\Models\Raffle::active()->first();
-        if ($raffle) {
-            $hasTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)
-                ->where('client_id', $client->id)
-                ->exists();
+            // Gera bilhete caso haja sorteio ativo e o cliente ainda não tenha
+            $raffle = \App\Models\Raffle::active()->first();
+            if ($raffle) {
+                $hasTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)
+                    ->where('client_id', $client->id)
+                    ->exists();
 
-            if (!$hasTicket) {
-                $qty = $client->category === 'vip_monthly' ? $raffle->tickets_vip : $raffle->tickets_regular;
-                $lastTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)->orderByDesc('index_position')->first();
-                $nextNumber = $lastTicket ? (int) substr($lastTicket->ticket_number, -4) + 1 : 1;
-                $indexPosition = $lastTicket ? $lastTicket->index_position + 1 : 0;
-                
-                $generatedMsg = [];
-                for ($i = 0; $i < $qty; $i++) {
-                    $ticketNumber = 'BR-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-                    \App\Models\RaffleTicket::create([
-                        'raffle_id'         => $raffle->id,
-                        'client_id'         => $client->id,
-                        'ticket_number'     => $ticketNumber,
-                        'index_position'    => $indexPosition,
-                        'is_valid_for_draw' => true,
-                    ]);
-                    $generatedMsg[] = $ticketNumber;
-                    $nextNumber++;
-                    $indexPosition++;
+                if (!$hasTicket) {
+                    $qty = $client->category === 'vip_monthly' ? $raffle->tickets_vip : $raffle->tickets_regular;
+                    $lastTicket = \App\Models\RaffleTicket::where('raffle_id', $raffle->id)->orderByDesc('index_position')->first();
+                    $nextNumber = $lastTicket ? (int) substr($lastTicket->ticket_number, -4) + 1 : 1;
+                    $indexPosition = $lastTicket ? $lastTicket->index_position + 1 : 0;
+                    
+                    $generatedMsg = [];
+                    for ($i = 0; $i < $qty; $i++) {
+                        $ticketNumber = 'BR-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+                        \App\Models\RaffleTicket::create([
+                            'raffle_id'         => $raffle->id,
+                            'client_id'         => $client->id,
+                            'ticket_number'     => $ticketNumber,
+                            'index_position'    => $indexPosition,
+                            'is_valid_for_draw' => true,
+                        ]);
+                        $generatedMsg[] = $ticketNumber;
+                        $nextNumber++;
+                        $indexPosition++;
+                    }
+
+                    $msg .= " Como o cliente consumiu, " . $qty . " bilhete(s) do sorteio foram gerados: " . implode(', ', $generatedMsg) . ".";
+                } else {
+                    $msg .= " (O cliente já possui bilhete no sorteio ativo '{$raffle->title}' e a regra só permite um cadastro por sorteio.)";
                 }
-
-                $msg .= " Como o cliente consumiu, " . $qty . " bilhete(s) do sorteio foram gerados: " . implode(', ', $generatedMsg) . ".";
             } else {
-                $msg .= " (O cliente já possui bilhete no sorteio ativo '{$raffle->title}' e a regra só permite um cadastro por sorteio.)";
+                $msg .= " (Aviso do Sistema: Nenhum sorteio foi encontrado com o status exato 'Ativo' no banco.)";
             }
-        } else {
-            $msg .= " (Aviso do Sistema: Nenhum sorteio foi encontrado com o status exato 'Ativo' no banco.)";
-        }
 
-        return redirect()->back()
-            ->with('success', $msg);
+            return redirect()->back()->with('success', $msg);
+
+        } catch (\Throwable $e) {
+            // Se algo quebrar, retorna o erro exato na tela para nós vermos!
+            return redirect()->back()->with('success', "ERRO FATAL CAPTURADO: " . $e->getMessage() . " na linha " . $e->getLine());
+        }
     }
 
     public function update(Request $request, Client $client): RedirectResponse
