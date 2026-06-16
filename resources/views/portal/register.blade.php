@@ -2,8 +2,8 @@
 @section('title', 'Cadastro de Cliente')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center pt-24 pb-12 px-4 sm:px-6 lg:px-8 bg-[#0d0f0d]">
-    <div class="max-w-md w-full space-y-8 gold-border-gradient rounded-[24px] relative z-10 animate-reveal-up">
+<div class="min-h-[100vh] flex flex-col justify-center px-4 sm:px-6 lg:px-8 bg-[#0d0f0d] pt-28 md:pt-32 pb-12">
+    <div class="max-w-md w-full mx-auto space-y-8 gold-border-gradient rounded-[24px] relative z-10 animate-reveal-up my-auto">
         <div class="bg-[#1f201e] p-8 sm:p-10 rounded-[23px]">
             <div class="text-center">
                 <h2 class="mt-2 text-3xl font-headline text-[#F4F3EF]">

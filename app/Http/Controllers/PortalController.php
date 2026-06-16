@@ -153,31 +153,31 @@ class PortalController extends Controller
         }
 
         // 2º Verificar duplicata por telefone
-        $client = Client::where('phone', $phoneNum)->first();
+        if (Client::where('phone', $phoneNum)->exists()) {
+            return back()->withErrors([
+                'phone' => 'Telefone já cadastrado no sistema. Consulte seus bilhetes na página inicial.',
+            ])->withInput();
+        }
 
-        if ($client) {
-            // Cliente já existe pelo telefone — apenas gera bilhete se elegivel
-        } else {
-            $client = Client::create([
-                'name'               => $request->name,
-                'phone'              => $phoneNum,
-                'cpf'                => $cpfClean,
-                'cpf_hash'           => $cpfHash,
-                'category'           => 'regular',
-                'birthdate'          => $request->birth_date,
-                'favorite_barber_id' => $request->favorite_barber_id,
-                'lgpd_opt_in'        => true,
-                'is_active'          => true,
-            ]);
+        $client = Client::create([
+            'name'               => $request->name,
+            'phone'              => $phoneNum,
+            'cpf'                => $cpfClean,
+            'cpf_hash'           => $cpfHash,
+            'category'           => 'regular',
+            'birthdate'          => $request->birth_date,
+            'favorite_barber_id' => $request->favorite_barber_id,
+            'lgpd_opt_in'        => true,
+            'is_active'          => true,
+        ]);
 
-            // Notifica admins
-            $admins = \App\Models\User::role('Administrador')->get();
-            if ($admins->count() > 0) {
-                \Illuminate\Support\Facades\Notification::send(
-                    $admins,
-                    new \App\Notifications\NewClientRegisteredNotification($client)
-                );
-            }
+        // Notifica admins
+        $admins = \App\Models\User::role('Administrador')->get();
+        if ($admins->count() > 0) {
+            \Illuminate\Support\Facades\Notification::send(
+                $admins,
+                new \App\Notifications\NewClientRegisteredNotification($client)
+            );
         }
 
         // Tenta gerar bilhete se houver sorteio ativo
