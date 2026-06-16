@@ -42,6 +42,7 @@
          ║ que qualquer bundle Vite/Alpine processe a página
          ╚══════════════════════════════════════════════════ -->
     <script>
+        /* ── Mobile: abre/fecha sidebar com overlay ── */
         function openSidebar() {
             var sidebar = document.getElementById('sidebar');
             var overlay = document.getElementById('sidebar-overlay');
@@ -60,15 +61,42 @@
             overlay.style.opacity = '0';
             setTimeout(function() { overlay.style.display = 'none'; }, 300);
         }
+
+        /* ── Desktop: alterna entre colapsado (80px) e expandido (280px) ── */
+        function toggleDesktopSidebar() {
+            var isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebarCollapsed', isCollapsed ? '1' : '0');
+            updateToggleIcon();
+        }
+
+        function updateToggleIcon() {
+            var icon = document.getElementById('desktop-toggle-icon');
+            if (!icon) return;
+            var isCollapsed = document.body.classList.contains('sidebar-collapsed');
+            icon.textContent = isCollapsed ? 'menu' : 'menu_open';
+        }
+
+        /* ── Roteador: mobile abre overlay, desktop alterna colapso ── */
         function toggleSidebar() {
-            var sidebar = document.getElementById('sidebar');
-            if (!sidebar) return;
-            if (sidebar.getAttribute('data-open') === '1') {
-                closeSidebar();
+            if (window.innerWidth < 1024) {
+                var sidebar = document.getElementById('sidebar');
+                if (!sidebar) return;
+                if (sidebar.getAttribute('data-open') === '1') {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
             } else {
-                openSidebar();
+                toggleDesktopSidebar();
             }
         }
+
+        /* ── Restaura estado do localStorage antes do render ── */
+        (function() {
+            if (localStorage.getItem('sidebarCollapsed') === '1') {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        })();
     </script>
 
 
@@ -118,6 +146,33 @@
             #sidebar { width: 280px; }
         }
 
+        /* ── Forçar colapso manual pelo toggle (overrides breakpoints) ── */
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #sidebar { width: 80px !important; }
+            body.sidebar-collapsed #topbar { left: 80px !important; }
+            body.sidebar-collapsed #main-wrapper { margin-left: 80px !important; }
+
+            body:not(.sidebar-collapsed) #sidebar { width: 280px !important; }
+            body:not(.sidebar-collapsed) #topbar { left: 280px !important; }
+            body:not(.sidebar-collapsed) #main-wrapper { margin-left: 280px !important; }
+
+            /* Itens de menu: esconde texto no colapso forçado */
+            body.sidebar-collapsed #sidebar .nav-text { display: none !important; }
+            body.sidebar-collapsed #sidebar .nav-category-label { display: none !important; }
+            body.sidebar-collapsed #sidebar .sidebar-user-info { display: none !important; }
+            body.sidebar-collapsed #sidebar .sidebar-logo-text { display: none !important; }
+            body.sidebar-collapsed #sidebar .nav-item { justify-content: center; padding: 12px 0; gap: 0; }
+            body.sidebar-collapsed #sidebar .nav-logo-wrap { justify-content: center; }
+
+            /* Expandido forçado: mostra tudo */
+            body:not(.sidebar-collapsed) #sidebar .nav-text { display: inline !important; }
+            body:not(.sidebar-collapsed) #sidebar .nav-category-label { display: block !important; }
+            body:not(.sidebar-collapsed) #sidebar .sidebar-user-info { display: block !important; }
+            body:not(.sidebar-collapsed) #sidebar .sidebar-logo-text { display: flex !important; }
+            body:not(.sidebar-collapsed) #sidebar .nav-item { justify-content: flex-start; padding: 11px 16px; gap: 14px; }
+            body:not(.sidebar-collapsed) #sidebar .nav-logo-wrap { justify-content: flex-start; }
+        }
+
         #sidebar-overlay {
             transition: opacity 0.3s ease;
         }
@@ -138,18 +193,19 @@
             margin-bottom: 2px;
         }
 
-        /* Modo colapsado (lg): centraliza ícone, remove gap */
+        /* Modo colapsado (lg breakpoint puro, sem toggle): centraliza ícone */
         @media (min-width: 1024px) and (max-width: 1279px) {
-            .nav-item {
+            body:not([class*="sidebar"]) .nav-item,
+            body.sidebar-collapsed .nav-item {
                 justify-content: center;
                 padding: 12px 0;
                 gap: 0;
             }
         }
 
-        /* Modo expandido (xl): alinhamento normal */
+        /* Modo expandido (xl breakpoint puro): alinhamento normal */
         @media (min-width: 1280px) {
-            .nav-item {
+            body:not(.sidebar-collapsed) .nav-item {
                 justify-content: flex-start;
                 padding: 11px 16px;
                 gap: 14px;
@@ -349,7 +405,7 @@
     <aside id="sidebar">
 
         <!-- Logo -->
-        <div class="px-4 py-6 flex items-center gap-3 shrink-0 lg:justify-center xl:justify-start">
+        <div class="nav-logo-wrap px-4 py-6 flex items-center gap-3 shrink-0 lg:justify-center xl:justify-start">
             @if(!empty($systemSettings['logo_url']))
                 <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-md shrink-0">
                     <img src="{{ $systemSettings['logo_url'] }}" alt="Logo" class="max-w-full max-h-full object-contain p-1">
@@ -359,7 +415,7 @@
                     <span class="text-white text-md font-black tracking-tighter">{{ substr($systemSettings['system_acronym'] ?? 'SAD', 0, 3) }}</span>
                 </div>
             @endif
-            <div class="flex flex-col min-w-0 lg:hidden xl:flex">
+            <div class="sidebar-logo-text flex flex-col min-w-0 lg:hidden xl:flex">
                 <span class="text-[13px] font-bold text-white tracking-tight leading-none uppercase truncate">{{ $systemSettings['system_acronym'] ?? 'SISTEMA BASE' }}</span>
                 <span class="text-[8px] font-semibold text-slate-400 mt-1 uppercase tracking-wider truncate">{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</span>
             </div>
@@ -385,7 +441,7 @@
                         $isAlert = $category->name === 'CONTROLE DE CRISE';
                         $catColor = $isAlert ? 'text-rose-500' : 'text-slate-400';
                     @endphp
-                    <p class="px-4 pt-6 pb-3 text-[9px] font-bold {{ $catColor }} uppercase tracking-widest font-mono lg:hidden xl:block">
+                    <p class="nav-category-label px-4 pt-6 pb-3 text-[9px] font-bold {{ $catColor }} uppercase tracking-widest font-mono lg:hidden xl:block">
                         {{ $category->name }}
                     </p>
 
@@ -410,7 +466,7 @@
                     @endforeach
                 @endforeach
             @else
-                <p class="px-4 pt-6 pb-3 text-[10px] font-black text-slate-500 uppercase tracking-[0.25em] lg:hidden xl:block">Navegação Principal</p>
+                <p class="nav-category-label px-4 pt-6 pb-3 text-[10px] font-black text-slate-500 uppercase tracking-[0.25em] lg:hidden xl:block">Navegação Principal</p>
                 <a href="{{ route('dashboard') }}"
                    title="Dashboard"
                    class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -421,7 +477,7 @@
 
             {{-- Portal Público (Fixo para Admins) --}}
             @if(Auth::user() && Auth::user()->isAdmin())
-                <p class="px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono lg:hidden xl:block">Portal Público</p>
+                <p class="nav-category-label px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono lg:hidden xl:block">Portal Público</p>
                 
                 @if(isset($menuCategories))
                     @php $catalogo = $menuCategories->firstWhere('name', 'CATÁLOGO'); @endphp
@@ -478,7 +534,7 @@
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs font-mono shrink-0" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
                     {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
                 </div>
-                <div class="min-w-0 lg:hidden xl:block">
+                <div class="sidebar-user-info min-w-0 lg:hidden xl:block">
                     <p class="text-[11px] font-bold text-white truncate leading-none">{{ Auth::user()->name ?? 'Administrador' }}</p>
                     <p class="text-[9px] text-slate-400 truncate mt-1">{{ Auth::user()->getRoleLabelAttribute() ?? 'Administrador' }}</p>
                 </div>
@@ -490,10 +546,10 @@
          TOPBAR
     ═══════════════════════════════════════ -->
     <header id="topbar">
-        <!-- Mobile menu button -->
-        <button class="lg:hidden p-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center"
+        <!-- Botão toggle: mobile abre overlay / desktop alterna colapso -->
+        <button class="p-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center"
                 onclick="toggleSidebar()" id="toggle-sidebar">
-            <span class="material-symbols-outlined text-slate-800 text-[24px]">menu</span>
+            <span class="material-symbols-outlined text-slate-800 text-[24px]" id="desktop-toggle-icon">menu_open</span>
         </button>
 
         <!-- Título e Subtítulos da Esquerda -->
@@ -616,8 +672,9 @@
         var savedPos = localStorage.getItem('sidebarScrollPos');
         if (savedPos && sidebarNav) sidebarNav.scrollTop = savedPos;
 
-        // Aplica o menu ativo na carga inicial da página
+        // Aplica o menu ativo e o ícone correto do toggle na carga inicial
         setActiveMenu();
+        updateToggleIcon();
 
         // Links da sidebar: fecha no mobile e persiste scroll (sem forçar .active no clique)
         $('#sidebar-nav a').on('click', function () {
