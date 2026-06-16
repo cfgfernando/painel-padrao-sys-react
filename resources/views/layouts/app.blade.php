@@ -99,13 +99,23 @@
             flex-direction: column;
             z-index: 60;
             transform: translateX(-100%);
-            transition: transform 0.3s ease;
+            transition: all 0.3s ease-in-out;
             overflow-y: auto;
+            overflow-x: hidden;
             border-right: 1px solid rgba(255, 255, 255, 0.05);
         }
 
+        /* Tablet/Desktop Menor: sidebar colapsada em 80px */
         @media (min-width: 1024px) {
-            #sidebar { transform: translateX(0); }
+            #sidebar {
+                transform: translateX(0);
+                width: 80px;
+            }
+        }
+
+        /* Desktop Padrão: sidebar expandida em 280px */
+        @media (min-width: 1280px) {
+            #sidebar { width: 280px; }
         }
 
         #sidebar-overlay {
@@ -126,6 +136,24 @@
             cursor: pointer;
             text-decoration: none;
             margin-bottom: 2px;
+        }
+
+        /* Modo colapsado (lg): centraliza ícone, remove gap */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            .nav-item {
+                justify-content: center;
+                padding: 12px 0;
+                gap: 0;
+            }
+        }
+
+        /* Modo expandido (xl): alinhamento normal */
+        @media (min-width: 1280px) {
+            .nav-item {
+                justify-content: flex-start;
+                padding: 11px 16px;
+                gap: 14px;
+            }
         }
 
         .nav-item:hover {
@@ -171,10 +199,16 @@
             gap: 16px;
             border-bottom: 1px solid #e2e8f0;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: left 0.3s ease;
+            transition: all 0.3s ease-in-out;
         }
 
+        /* Tablet/Desktop Menor: topbar começa após 80px */
         @media (min-width: 1024px) {
+            #topbar { left: 80px; }
+        }
+
+        /* Desktop Padrão: topbar começa após 280px */
+        @media (min-width: 1280px) {
             #topbar { left: 280px; }
         }
 
@@ -182,9 +216,16 @@
         #main-wrapper {
             padding-top: 64px;
             min-height: 100vh;
+            transition: all 0.3s ease-in-out;
         }
 
+        /* Tablet/Desktop Menor: margem de 80px */
         @media (min-width: 1024px) {
+            #main-wrapper { margin-left: 80px; }
+        }
+
+        /* Desktop Padrão: margem de 280px */
+        @media (min-width: 1280px) {
             #main-wrapper { margin-left: 280px; }
         }
 
@@ -308,19 +349,19 @@
     <aside id="sidebar">
 
         <!-- Logo -->
-        <div class="px-6 py-6 flex items-center gap-3 shrink-0">
+        <div class="px-4 py-6 flex items-center gap-3 shrink-0 lg:justify-center xl:justify-start">
             @if(!empty($systemSettings['logo_url']))
-                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-md">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-md shrink-0">
                     <img src="{{ $systemSettings['logo_url'] }}" alt="Logo" class="max-w-full max-h-full object-contain p-1">
                 </div>
             @else
-                <div class="w-10 h-10 rounded-lg flex items-center justify-center shadow-md" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center shadow-md shrink-0" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
                     <span class="text-white text-md font-black tracking-tighter">{{ substr($systemSettings['system_acronym'] ?? 'SAD', 0, 3) }}</span>
                 </div>
             @endif
-            <div class="flex flex-col">
-                <span class="text-[13px] font-bold text-white tracking-tight leading-none uppercase">{{ $systemSettings['system_acronym'] ?? 'SISTEMA BASE' }}</span>
-                <span class="text-[8px] font-semibold text-slate-400 mt-1 uppercase tracking-wider">{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</span>
+            <div class="flex flex-col min-w-0 lg:hidden xl:flex">
+                <span class="text-[13px] font-bold text-white tracking-tight leading-none uppercase truncate">{{ $systemSettings['system_acronym'] ?? 'SISTEMA BASE' }}</span>
+                <span class="text-[8px] font-semibold text-slate-400 mt-1 uppercase tracking-wider truncate">{{ $systemSettings['system_name'] ?? 'Painel Administrativo' }}</span>
             </div>
         </div>
 
@@ -344,40 +385,43 @@
                         $isAlert = $category->name === 'CONTROLE DE CRISE';
                         $catColor = $isAlert ? 'text-rose-500' : 'text-slate-400';
                     @endphp
-                    <p class="px-4 pt-6 pb-3 text-[9px] font-bold {{ $catColor }} uppercase tracking-widest font-mono">
+                    <p class="px-4 pt-6 pb-3 text-[9px] font-bold {{ $catColor }} uppercase tracking-widest font-mono lg:hidden xl:block">
                         {{ $category->name }}
                     </p>
 
                     @foreach($category->items as $item)
                         @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->isAdmin())))
                             @php
-                                $itemUrlClean = trim($item->url, '/');
-                                $isActive = request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*');
+                                $rawUrl = parse_url($item->url, PHP_URL_PATH) ?? $item->url;
+                                $itemUrlClean = trim($rawUrl, '/');
+                                $isActive = $itemUrlClean === '' ? request()->is('/') : (request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*'));
                                 $isDanger = $category->name === 'CONTROLE DE CRISE';
                             @endphp
                             <a href="{{ str_starts_with($item->url, 'http') ? $item->url : url($item->url) }}"
+                               title="{{ $item->title }}"
                                class="nav-item {{ $isActive ? 'active' : '' }} {{ $isDanger && !$isActive ? 'nav-item-danger' : '' }}">
-                                <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px]"></i>
-                                <span>{{ $item->title }}</span>
+                                <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0"></i>
+                                <span class="nav-text lg:hidden xl:inline truncate">{{ $item->title }}</span>
                                 @if($item->title === 'Zona de Risco')
-                                    <span class="ml-auto w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                                    <span class="ml-auto w-2 h-2 rounded-full bg-rose-500 animate-ping lg:hidden xl:inline-block"></span>
                                 @endif
                             </a>
                         @endif
                     @endforeach
                 @endforeach
             @else
-                <p class="px-4 pt-6 pb-3 text-[10px] font-black text-slate-500 uppercase tracking-[0.25em]">Navegação Principal</p>
+                <p class="px-4 pt-6 pb-3 text-[10px] font-black text-slate-500 uppercase tracking-[0.25em] lg:hidden xl:block">Navegação Principal</p>
                 <a href="{{ route('dashboard') }}"
+                   title="Dashboard"
                    class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
-                    <span>Dashboard</span>
+                    <span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span>
+                    <span class="nav-text lg:hidden xl:inline">Dashboard</span>
                 </a>
             @endif
 
             {{-- Portal Público (Fixo para Admins) --}}
             @if(Auth::user() && Auth::user()->isAdmin())
-                <p class="px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono">Portal Público</p>
+                <p class="px-4 pt-6 pb-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest font-mono lg:hidden xl:block">Portal Público</p>
                 
                 @if(isset($menuCategories))
                     @php $catalogo = $menuCategories->firstWhere('name', 'CATÁLOGO'); @endphp
@@ -385,30 +429,32 @@
                         @foreach($catalogo->items as $item)
                             @if($item->is_active && (!$item->is_admin_only || (Auth::user() && Auth::user()->isAdmin())))
                                 @php
-                                    $itemUrlClean = trim($item->url, '/');
-                                    $isActive = request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*');
+                                    $rawUrl = parse_url($item->url, PHP_URL_PATH) ?? $item->url;
+                                    $itemUrlClean = trim($rawUrl, '/');
+                                    $isActive = $itemUrlClean === '' ? request()->is('/') : (request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*'));
                                 @endphp
                                 <a href="{{ str_starts_with($item->url, 'http') ? $item->url : url($item->url) }}"
+                                   title="{{ $item->title }}"
                                    class="nav-item {{ $isActive ? 'active' : '' }}">
-                                    <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px]"></i>
-                                    <span>{{ $item->title }}</span>
+                                    <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0"></i>
+                                    <span class="nav-text lg:hidden xl:inline truncate">{{ $item->title }}</span>
                                 </a>
                             @endif
                         @endforeach
                     @endif
                 @endif
 
-                <a href="{{ route('admin.portal.settings') }}" class="nav-item {{ request()->routeIs('admin.portal.settings') ? 'active' : '' }}">
-                    <i class="fas fa-globe w-5 text-[15px]"></i>
-                    <span>Configurações (Textos)</span>
+                <a href="{{ route('admin.portal.settings') }}" title="Configurações (Textos)" class="nav-item {{ request()->routeIs('admin.portal.settings') ? 'active' : '' }}">
+                    <i class="fas fa-globe w-5 text-[15px] shrink-0"></i>
+                    <span class="nav-text lg:hidden xl:inline">Configurações (Textos)</span>
                 </a>
-                <a href="{{ route('admin.portal.professionals.index') }}" class="nav-item {{ request()->routeIs('admin.portal.professionals.*') ? 'active' : '' }}">
-                    <i class="fas fa-users w-5 text-[15px]"></i>
-                    <span>Os Artífices (Equipe)</span>
+                <a href="{{ route('admin.portal.professionals.index') }}" title="Os Artífices (Equipe)" class="nav-item {{ request()->routeIs('admin.portal.professionals.*') ? 'active' : '' }}">
+                    <i class="fas fa-users w-5 text-[15px] shrink-0"></i>
+                    <span class="nav-text lg:hidden xl:inline">Os Artífices (Equipe)</span>
                 </a>
-                <a href="{{ route('admin.portal.menus.index') }}" class="nav-item {{ request()->routeIs('admin.portal.menus.*') ? 'active' : '' }}">
-                    <i class="fas fa-bars w-5 text-[15px]"></i>
-                    <span>Menus de Navegação</span>
+                <a href="{{ route('admin.portal.menus.index') }}" title="Menus de Navegação" class="nav-item {{ request()->routeIs('admin.portal.menus.*') ? 'active' : '' }}">
+                    <i class="fas fa-bars w-5 text-[15px] shrink-0"></i>
+                    <span class="nav-text lg:hidden xl:inline">Menus de Navegação</span>
                 </a>
             @endif
 
@@ -417,9 +463,10 @@
                 <form method="POST" action="{{ route('logout') }}" hx-boost="false">
                     @csrf
                     <button type="submit"
+                            title="Encerrar Sessão"
                             class="nav-item w-full nav-item-danger">
-                        <i class="fas fa-power-off w-5 text-[14px]"></i>
-                        <span>Encerrar Sessão</span>
+                        <i class="fas fa-power-off w-5 text-[14px] shrink-0"></i>
+                        <span class="nav-text lg:hidden xl:inline">Encerrar Sessão</span>
                     </button>
                 </form>
             </div>
@@ -427,11 +474,11 @@
 
         <!-- Footer -->
         <div class="px-4 pb-4 shrink-0 mt-auto">
-            <div class="p-3 bg-[#111827] rounded-xl border border-white/5 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs font-mono" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
+            <div class="p-3 bg-[#111827] rounded-xl border border-white/5 flex items-center gap-3 lg:justify-center xl:justify-start">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs font-mono shrink-0" style="background-color: {{ $systemSettings['accent_color'] ?? '#2563eb' }};">
                     {{ strtoupper(substr(Auth::user()->name ?? 'AD', 0, 2)) }}
                 </div>
-                <div class="min-w-0">
+                <div class="min-w-0 lg:hidden xl:block">
                     <p class="text-[11px] font-bold text-white truncate leading-none">{{ Auth::user()->name ?? 'Administrador' }}</p>
                     <p class="text-[9px] text-slate-400 truncate mt-1">{{ Auth::user()->getRoleLabelAttribute() ?? 'Administrador' }}</p>
                 </div>
@@ -539,16 +586,41 @@
     @stack('modals')
 
     <script>
+    // ── setActiveMenu: aplica classe 'active' baseado na URL exata ou filha ──
+    function setActiveMenu() {
+        var currentPath = window.location.pathname.replace(/\/$/, "");
+        if (currentPath === '') currentPath = '/';
+
+        $('#sidebar-nav a').removeClass('active');
+        $('#sidebar-nav a').each(function () {
+            var href = $(this).attr('href');
+            if (href && href !== '#' && href.indexOf('javascript') === -1) {
+                try {
+                    var hrefPath = new URL(href, window.location.origin).pathname.replace(/\/$/, "");
+                    if (hrefPath === '') hrefPath = '/';
+
+                    // Aplica active se for a rota exata OU se for filha dessa rota
+                    if (currentPath === hrefPath || (hrefPath !== '/' && currentPath.startsWith(hrefPath + '/'))) {
+                        $(this).addClass('active');
+                    }
+                } catch (e) {
+                    // URL inválida — ignora silenciosamente
+                }
+            }
+        });
+    }
+
     $(document).ready(function () {
         // Persistência de scroll da sidebar
         var sidebarNav = document.getElementById('sidebar-nav');
         var savedPos = localStorage.getItem('sidebarScrollPos');
         if (savedPos && sidebarNav) sidebarNav.scrollTop = savedPos;
 
-        // Links da sidebar
+        // Aplica o menu ativo na carga inicial da página
+        setActiveMenu();
+
+        // Links da sidebar: fecha no mobile e persiste scroll (sem forçar .active no clique)
         $('#sidebar-nav a').on('click', function () {
-            $('#sidebar-nav a').removeClass('active');
-            $(this).addClass('active');
             if (sidebarNav) localStorage.setItem('sidebarScrollPos', sidebarNav.scrollTop);
             if (window.innerWidth < 1024) closeSidebar();
         });
@@ -592,17 +664,8 @@
             if (window.innerWidth < 1024) closeSidebar();
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            var currentPath = window.location.pathname.replace(/\/$/, "");
-            $('#sidebar-nav a').removeClass('active');
-            $('#sidebar-nav a').each(function () {
-                var href = $(this).attr('href');
-                if (href) {
-                    var hrefPath = new URL(href, window.location.origin).pathname.replace(/\/$/, "");
-                    if (hrefPath && (currentPath === hrefPath || currentPath.startsWith(hrefPath + '/'))) {
-                        $(this).addClass('active');
-                    }
-                }
-            });
+            // Atualiza o menu ativo após navegação HTMX
+            setActiveMenu();
         });
     });
 
