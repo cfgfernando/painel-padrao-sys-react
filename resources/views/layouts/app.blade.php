@@ -178,44 +178,67 @@
             transition: opacity 0.3s ease;
         }
 
-        /* ─── BOTÃO CIRCULAR DE TOGGLE (borda da sidebar) ─── */
+        /* ─── BOTÃO CIRCULAR DE TOGGLE (fixo na borda da sidebar) ─── */
         #sidebar-toggle-btn {
             display: none; /* oculto no mobile */
-            position: absolute;
+            position: fixed;
             top: 72px;
-            right: -16px;
+            /* Posiciona na borda direita da sidebar expandida (280px) */
+            left: calc(280px - 16px);
             width: 32px;
             height: 32px;
             background: #ffffff;
             border: 1.5px solid #e2e8f0;
             border-radius: 9999px;
-            z-index: 61;
+            z-index: 65;
             cursor: pointer;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transition: left 0.3s ease-in-out, transform 0.2s ease, box-shadow 0.2s ease;
         }
         #sidebar-toggle-btn:hover {
             background: #f8fafc;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.16);
-            transform: scale(1.1);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            transform: scale(1.12);
         }
         #sidebar-toggle-btn .chevron-icon {
             font-size: 18px;
             color: #475569;
             transition: transform 0.3s ease-in-out;
+            user-select: none;
             line-height: 1;
         }
-        /* Rotaciona o chevron quando expandido */
+        /* Chevron aponta para esquerda (‹) = menu expandido */
         body:not(.sidebar-collapsed) #sidebar-toggle-btn .chevron-icon {
             transform: rotate(0deg);
         }
+        /* Chevron aponta para direita (›) = menu colapsado */
         body.sidebar-collapsed #sidebar-toggle-btn .chevron-icon {
             transform: rotate(180deg);
         }
+
+        /* Desktop lg (80px colapsado por breakpoint) */
         @media (min-width: 1024px) {
-            #sidebar-toggle-btn { display: flex; }
+            #sidebar-toggle-btn {
+                display: flex;
+                left: calc(80px - 16px);
+            }
+        }
+        /* Desktop xl (280px expandido por breakpoint) */
+        @media (min-width: 1280px) {
+            #sidebar-toggle-btn {
+                left: calc(280px - 16px);
+            }
+        }
+        /* Toggle manual: colapsado em qualquer resolucao >= 1024px */
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #sidebar-toggle-btn {
+                left: calc(80px - 16px);
+            }
+            body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+                left: calc(280px - 16px);
+            }
         }
 
         /* ─── NAV LINKS ─── */
@@ -462,10 +485,7 @@
             </div>
         </div>
 
-        <!-- Botão circular de toggle (apenas desktop) -->
-        <button id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Recolher menu">
-            <span class="material-symbols-outlined chevron-icon">chevron_left</span>
-        </button>
+        <!-- Botão circular de toggle removido daqui — agora é fixed fora da aside -->
 
         <!-- Nav -->
         <nav id="sidebar-nav"
@@ -587,6 +607,13 @@
             </div>
         </div>
     </aside>
+
+    <!-- ═══════════════════════════════════════
+         BOTÃO CIRCULAR TOGGLE SIDEBAR (fixed, fora da aside para evitar overflow clip)
+    ═══════════════════════════════════════ -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Recolher menu">
+        <span class="material-symbols-outlined chevron-icon">chevron_left</span>
+    </button>
 
     <!-- ═══════════════════════════════════════
          TOPBAR
