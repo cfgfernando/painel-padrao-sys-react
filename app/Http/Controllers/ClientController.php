@@ -191,10 +191,10 @@ class ClientController extends Controller
 
                     $msg .= " Como o cliente consumiu, " . $qty . " bilhete(s) do sorteio foram gerados: " . implode(', ', $generatedMsg) . ".";
                 } else {
-                    dd("SISTEMA PARADO PARA DIAGNÓSTICO: O cliente já possui bilhete no sorteio ativo '{$raffle->title}' e a regra só permite um cadastro por sorteio. Volte e cadastre um cliente TOTALMENTE NOVO.");
+                    $msg .= " (O cliente já possui bilhete no sorteio ativo '{$raffle->title}' e a regra só permite um cadastro por sorteio.)";
                 }
             } else {
-                dd("SISTEMA PARADO PARA DIAGNÓSTICO: O código não encontrou NENHUM sorteio com status 'Ativo' rodando no banco de dados. O status no painel pode estar diferente do banco real.");
+                $msg .= " (Aviso do Sistema: Nenhum sorteio foi encontrado com o status exato 'Ativo' no banco.)";
             }
 
             return redirect()->back()->with('success', $msg);
