@@ -189,7 +189,11 @@ class ClientController extends Controller
                 }
 
                 $msg .= " Como o cliente consumiu, " . $qty . " bilhete(s) do sorteio foram gerados: " . implode(', ', $generatedMsg) . ".";
+            } else {
+                $msg .= " (O cliente já possui bilhete no sorteio ativo '{$raffle->title}' e a regra só permite um cadastro por sorteio.)";
             }
+        } else {
+            $msg .= " (Aviso do Sistema: Nenhum sorteio foi encontrado com o status exato 'Ativo' no banco.)";
         }
 
         return redirect()->back()
