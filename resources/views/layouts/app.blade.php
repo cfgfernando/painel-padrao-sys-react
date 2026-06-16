@@ -70,10 +70,11 @@
         }
 
         function updateToggleIcon() {
-            var icon = document.getElementById('desktop-toggle-icon');
-            if (!icon) return;
+            var btn = document.getElementById('sidebar-toggle-btn');
+            if (!btn) return;
             var isCollapsed = document.body.classList.contains('sidebar-collapsed');
-            icon.textContent = isCollapsed ? 'menu' : 'menu_open';
+            // O CSS já rotaciona o chevron via classe no body — apenas atualiza o title
+            btn.title = isCollapsed ? 'Expandir menu' : 'Recolher menu';
         }
 
         /* ── Roteador: mobile abre overlay, desktop alterna colapso ── */
@@ -175,6 +176,46 @@
 
         #sidebar-overlay {
             transition: opacity 0.3s ease;
+        }
+
+        /* ─── BOTÃO CIRCULAR DE TOGGLE (borda da sidebar) ─── */
+        #sidebar-toggle-btn {
+            display: none; /* oculto no mobile */
+            position: absolute;
+            top: 72px;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 9999px;
+            z-index: 61;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            transition: all 0.2s ease;
+        }
+        #sidebar-toggle-btn:hover {
+            background: #f8fafc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+            transform: scale(1.1);
+        }
+        #sidebar-toggle-btn .chevron-icon {
+            font-size: 18px;
+            color: #475569;
+            transition: transform 0.3s ease-in-out;
+            line-height: 1;
+        }
+        /* Rotaciona o chevron quando expandido */
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn .chevron-icon {
+            transform: rotate(0deg);
+        }
+        body.sidebar-collapsed #sidebar-toggle-btn .chevron-icon {
+            transform: rotate(180deg);
+        }
+        @media (min-width: 1024px) {
+            #sidebar-toggle-btn { display: flex; }
         }
 
         /* ─── NAV LINKS ─── */
@@ -421,6 +462,11 @@
             </div>
         </div>
 
+        <!-- Botão circular de toggle (apenas desktop) -->
+        <button id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Recolher menu">
+            <span class="material-symbols-outlined chevron-icon">chevron_left</span>
+        </button>
+
         <!-- Nav -->
         <nav id="sidebar-nav"
              class="flex-1 px-4 pb-4 overflow-y-auto custom-scrollbar space-y-0.5"
@@ -546,10 +592,10 @@
          TOPBAR
     ═══════════════════════════════════════ -->
     <header id="topbar">
-        <!-- Botão toggle: mobile abre overlay / desktop alterna colapso -->
-        <button class="p-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center"
+        <!-- Hamburguer: apenas mobile -->
+        <button class="lg:hidden p-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center"
                 onclick="toggleSidebar()" id="toggle-sidebar">
-            <span class="material-symbols-outlined text-slate-800 text-[24px]" id="desktop-toggle-icon">menu_open</span>
+            <span class="material-symbols-outlined text-slate-800 text-[24px]">menu</span>
         </button>
 
         <!-- Título e Subtítulos da Esquerda -->
