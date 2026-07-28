@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Service;
-use App\Models\Product;
-use App\Models\Raffle;
-use App\Models\Client;
-use App\Models\RaffleTicket;
+use App\Models\Lead;
 use App\Models\PortalSetting;
-use App\Models\Professional;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\View as ViewFacade;
@@ -18,182 +14,72 @@ class PortalController extends Controller
     public function __construct()
     {
         try {
-            ViewFacade::share('settings', PortalSetting::all()->keyBy('key'));
+            $portalSettings = PortalSetting::all()->pluck('value', 'key');
+            $systemSettings = SystemSetting::all()->pluck('value', 'key');
+            
+            ViewFacade::share('portalSettings', $portalSettings);
+            ViewFacade::share('systemSettings', $systemSettings);
             ViewFacade::share('portalMenus', \App\Models\PortalMenu::active()->ordered()->get()->groupBy('position'));
         } catch (\Exception $e) {
-            ViewFacade::share('settings', collect());
+            ViewFacade::share('portalSettings', collect());
+            ViewFacade::share('systemSettings', collect());
             ViewFacade::share('portalMenus', collect());
         }
     }
+
+    /**
+     * Renderiza a Landing Page principal com base no tema ativo.
+     */
     public function index(): View
     {
-        $services = Service::active()->ordered()->take(6)->get();
-        $products = Product::active()->ordered()->take(6)->get();
-        $activeRaffle = Raffle::active()->first();
-        $professionals = Professional::active()->ordered()->get();
-
-        return view('portal.index', compact('services', 'products', 'activeRaffle', 'professionals'));
-    }
-
-    public function services(Request $request): View
-    {
-        $services = Service::active()->ordered()->get();
-        if ($request->header('HX-Request')) {
-            return view('portal.partials.services_list', compact('services'));
-        }
-        return view('portal.services', compact('services'));
-    }
-
-    public function products(Request $request): View
-    {
-        $products = Product::active()->ordered()->get();
-        if ($request->header('HX-Request')) {
-            return view('portal.partials.products_list', compact('products'));
-        }
-        return view('portal.products', compact('products'));
-    }
-
-    public function checkTickets(Request $request): View
-    {
-        $tickets      = collect();
-        $phone        = null;
-        $client       = null;
-        $activeRaffle = null;
-
-        $hasCpf   = $request->filled('cpf');
-        $hasPhone = $request->filled('phone');
-
-        if ($request->isMethod('post') && ($hasCpf || $hasPhone)) {
-
-            if ($hasCpf) {
-                // Busca explícita por CPF (aba CPF)
-                $cpfDigits = preg_replace('/\D/', '', $request->input('cpf'));
-                $client    = Client::byCpf($cpfDigits)->first();
-
-            } elseif ($hasPhone) {
-                // Busca por telefone (aba Celular) ou via GET query string
-                $phoneDigits = preg_replace('/\D/', '', $request->input('phone'));
-
-                // Se tiver 11 dígitos e não parecer celular (sem DDD), tentar CPF também
-                $client = Client::where('phone', $phoneDigits)->first();
-
-                if (!$client && strlen($phoneDigits) === 11) {
-                    // Fallback: tentar como CPF
-                    $client = Client::byCpf($phoneDigits)->first();
-                }
-            }
-
-            if ($client) {
-                $phone        = $client->formatted_phone;
-                $activeRaffle = Raffle::active()->first();
-
-                if ($activeRaffle) {
-                    $tickets = RaffleTicket::where('client_id', $client->id)
-                        ->where('raffle_id', $activeRaffle->id)
-                        ->get();
-                }
-            }
-
-        } elseif ($request->isMethod('get') && $request->filled('phone')) {
-            // Suporte a link direto ?phone=XXXXX (redirect após cadastro)
-            $phoneDigits = preg_replace('/\D/', '', $request->input('phone'));
-            $client      = Client::where('phone', $phoneDigits)->first();
-
-            if ($client) {
-                $phone        = $client->formatted_phone;
-                $activeRaffle = Raffle::active()->first();
-
-                if ($activeRaffle) {
-                    $tickets = RaffleTicket::where('client_id', $client->id)
-                        ->where('raffle_id', $activeRaffle->id)
-                        ->get();
-                }
-            }
+        $theme = SystemSetting::get('landing_page_theme', PortalSetting::get('landing_page_theme', 'corporate'));
+        
+        $validThemes = ['corporate', 'saas', 'institutional', 'minimal'];
+        if (!in_array($theme, $validThemes)) {
+            $theme = 'corporate';
         }
 
-        if ($request->header('HX-Request')) {
-            return view('portal.partials.tickets_list', compact('tickets', 'phone', 'client', 'activeRaffle'));
+        $viewName = "portal.themes.{$theme}.index";
+
+        if (!view()->exists($viewName)) {
+            $viewName = 'portal.themes.corporate.index';
         }
 
-        return view('portal.tickets', compact('tickets', 'phone', 'client', 'activeRaffle'));
-    }
-
-    public function registerForm(): View
-    {
-        $barbers = \App\Models\Professional::active()->ordered()->get();
-        return view('portal.register', compact('barbers'));
-    }
-
-    public function registerClient(Request $request)
-    {
-        $request->validate([
-            'name'               => 'required|string|max:255',
-            'phone'              => 'required|string|max:20',
-            'cpf'                => 'required|string|max:14',
-            'birth_date'         => 'nullable|date',
-            'favorite_barber_id' => 'nullable|exists:professionals,id',
-            'lgpd_consent'       => 'required|accepted',
-        ]);
-
-        $phoneNum = preg_replace('/\D/', '', $request->phone);
-        $cpfClean = preg_replace('/\D/', '', $request->cpf);
-
-        // Validação do CPF (deve ter 11 dígitos)
-        if (strlen($cpfClean) !== 11) {
-            return back()->withErrors(['cpf' => 'CPF inválido. Informe os 11 dígitos.'])->withInput();
-        }
-
-        $cpfHash = Client::hashCpf($cpfClean);
-
-        // 1º Verificar duplicata por CPF
-        if (Client::where('cpf_hash', $cpfHash)->exists()) {
-            return back()->withErrors([
-                'cpf' => 'CPF já cadastrado. Consulte seus bilhetes pelo telefone ou pelo número do CPF.',
-            ])->withInput();
-        }
-
-        // 2º Verificar duplicata por telefone
-        if (Client::where('phone', $phoneNum)->exists()) {
-            return back()->withErrors([
-                'phone' => 'Telefone já cadastrado no sistema. Consulte seus bilhetes na página inicial.',
-            ])->withInput();
-        }
-
-        $client = Client::create([
-            'name'               => $request->name,
-            'phone'              => $phoneNum,
-            'cpf'                => $cpfClean,
-            'cpf_hash'           => $cpfHash,
-            'category'           => 'regular',
-            'birthdate'          => $request->birth_date,
-            'favorite_barber_id' => $request->favorite_barber_id,
-            'lgpd_opt_in'        => true,
-            'is_active'          => true,
-        ]);
-
-        // Notifica admins
-        $admins = \App\Models\User::role('Administrador')->get();
-        if ($admins->count() > 0) {
-            \Illuminate\Support\Facades\Notification::send(
-                $admins,
-                new \App\Notifications\NewClientRegisteredNotification($client)
-            );
-        }
-
-        $ticketMsg = 'Cadastro realizado com sucesso! Venha consumir na barbearia para garantir seu bilhete do sorteio ativo.';
-
-        return redirect()->route('portal.index')->with([
-            'success'       => $ticketMsg,
+        return view($viewName, [
+            'activeTheme' => $theme,
         ]);
     }
 
-    public function history(): View
+    /**
+     * Processa a captura de formulário de contato / lead.
+     */
+    public function submitContact(Request $request)
     {
-        $raffles = Raffle::finished()
-            ->with(['winnerTicket.client'])
-            ->orderByDesc('drawn_at')
-            ->paginate(12);
+        $validated = $request->validate([
+            'name'    => 'required|string|max:191',
+            'email'   => 'required|email|max:191',
+            'phone'   => 'nullable|string|max:30',
+            'subject' => 'nullable|string|max:191',
+            'message' => 'required|string|max:2000',
+        ]);
 
-        return view('portal.history', compact('raffles'));
+        Lead::create([
+            'name'       => $validated['name'],
+            'email'      => $validated['email'],
+            'phone'      => $validated['phone'] ?? null,
+            'subject'    => $validated['subject'] ?? 'Mensagem do Portal',
+            'message'    => $validated['message'],
+            'status'     => 'new',
+            'ip_address' => $request->ip(),
+        ]);
+
+        if ($request->expectsJson() || $request->header('HX-Request')) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Obrigado! Sua mensagem foi enviada com sucesso.',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Obrigado! Sua mensagem foi enviada com sucesso. Entraremos em contato em breve.');
     }
 }

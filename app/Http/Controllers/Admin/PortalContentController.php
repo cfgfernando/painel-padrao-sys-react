@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PortalSetting;
 use App\Models\PortalSection;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 
 class PortalContentController extends Controller
@@ -19,6 +20,10 @@ class PortalContentController extends Controller
     {
         $data = $request->except(['_token', '_method']);
 
+        if ($request->has('landing_page_theme')) {
+            SystemSetting::set('landing_page_theme', $request->input('landing_page_theme'), 'string', 'Tema ativo da Landing Page / Portal');
+        }
+
         foreach ($data as $key => $value) {
             $setting = PortalSetting::where('key', $key)->first();
             
@@ -28,10 +33,7 @@ class PortalContentController extends Controller
                     $file = $request->file($key);
                     if ($file->isValid()) {
                         $filename = $key . '_' . time() . '.' . $file->getClientOriginalExtension();
-                        
-                        // Move diretamente para public/images/portal para simplificar
                         $file->move(public_path('images/portal'), $filename);
-                        
                         $value = '/images/portal/' . $filename;
                     } else {
                         $value = $setting->value;

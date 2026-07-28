@@ -1,135 +1,133 @@
 <x-app-layout>
-    @section('title', 'Dashboard Analytics')
+    @section('title', 'Dashboard - Painel Administrativo')
 
     <div class="space-y-8 animate-reveal-up">
         <!-- Header Section -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div>
-                <h2 class="text-3xl font-extrabold text-[#1c2434] tracking-tight">Analytics Dashboard</h2>
-                <p class="text-[#8a99af] mt-1 font-medium">Visão geral do sistema de clientes e performance de sorteios.</p>
+                <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Painel de Controle</h2>
+                <p class="text-slate-500 mt-1 text-sm font-medium">Visão geral do sistema administrativo e contatos recebidos.</p>
             </div>
             <div class="flex gap-3">
-                <button onclick="window.location.reload()" class="px-4 py-2.5 bg-[#f59e0b] hover:bg-[#d97706] text-white rounded-lg text-sm font-bold shadow-xs transition-all flex items-center gap-2 uppercase tracking-widest cursor-pointer">
-                    <span class="material-symbols-outlined text-[18px]">refresh</span>
-                    Atualizar Dados
+                <a href="{{ route('admin.portal.settings') }}" class="px-4 py-2.5 bg-[#1c2434] hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-2 uppercase tracking-wider font-sans shadow-xs">
+                    <i class="fas fa-palette"></i>
+                    Configurar Tema do Portal
+                </a>
+                <button onclick="window.location.reload()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all flex items-center gap-2 uppercase tracking-wider cursor-pointer font-sans">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizar
                 </button>
             </div>
         </div>
 
-        <!-- 4 Cartões de Resumo (Bento Grid) -->
+        <!-- 4 Cartões de Estatísticas (Stats Cards - Bento Grid) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Card 1: Total de Clientes -->
-            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm transition-all hover:shadow-md duration-300">
-                <div class="flex justify-between items-start">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Total de Clientes</p>
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">groups</span>
+            <!-- Card 1: Total de Leads -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 md:p-6 transition-all hover:shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <i class="fas fa-envelope-open-text text-xl"></i>
                     </div>
-                </div>
-                <div class="mt-4 flex items-baseline gap-2">
-                    <span class="text-3xl font-extrabold text-[#1c2434] font-mono tracking-tight">{{ number_format($totalClients) }}</span>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Total de Leads</p>
+                        <h4 class="text-3xl font-bold text-slate-900 font-mono tracking-tight mt-0.5">{{ number_format($totalLeads) }}</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- Card 2: Novos Clientes (Mês Atual) -->
-            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm transition-all hover:shadow-md duration-300">
-                <div class="flex justify-between items-start">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Novos Clientes (Mês)</p>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">person_add</span>
+            <!-- Card 2: Últimos 7 Dias -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 md:p-6 transition-all hover:shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i class="fas fa-chart-line text-xl"></i>
                     </div>
-                </div>
-                <div class="mt-4 flex items-baseline gap-2">
-                    <span class="text-3xl font-extrabold text-[#1c2434] font-mono tracking-tight">{{ number_format($newClientsMonth) }}</span>
-                    @if($newClientsMonth > 0)
-                        <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200 font-mono uppercase">+ Crescimento</span>
-                    @endif
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Últimos 7 Dias</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <h4 class="text-3xl font-bold text-slate-900 font-mono tracking-tight">{{ number_format($newLeads) }}</h4>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded border border-emerald-200 font-mono">✓ Novos</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Card 3: Sorteios Ativos -->
-            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm transition-all hover:shadow-md duration-300">
-                <div class="flex justify-between items-start">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Sorteios Ativos</p>
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">local_activity</span>
+            <!-- Card 3: Atendimento -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 md:p-6 transition-all hover:shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+                        <i class="fas fa-headset text-xl"></i>
                     </div>
-                </div>
-                <div class="mt-4">
-                    <span class="text-3xl font-extrabold text-[#1c2434] font-mono tracking-tight">{{ number_format($activeRafflesCount) }}</span>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Atendimento</p>
+                        <h4 class="text-3xl font-bold text-slate-900 font-mono tracking-tight mt-0.5">{{ number_format($totalUsers) }}</h4>
+                    </div>
                 </div>
             </div>
 
-            <!-- Card 4: Sorteios Finalizados -->
-            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm transition-all hover:shadow-md duration-300">
-                <div class="flex justify-between items-start">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Sorteios Finalizados</p>
-                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">emoji_events</span>
+            <!-- Card 4: Logs / Auditoria -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-5 md:p-6 transition-all hover:shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="fas fa-shield-alt text-xl"></i>
                     </div>
-                </div>
-                <div class="mt-4 flex items-baseline gap-2">
-                    <span class="text-3xl font-extrabold text-[#1c2434] font-mono tracking-tight">{{ number_format($totalRaffles) }}</span>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Auditoria</p>
+                        <h4 class="text-3xl font-bold text-slate-900 font-mono tracking-tight mt-0.5">{{ number_format($totalAuditLogs) }}</h4>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Seção do Gráfico -->
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm mt-8">
-            <h3 class="text-base font-extrabold text-[#1c2434] tracking-tight mb-4">Evolução Mensal (Clientes vs Bilhetes Gerados)</h3>
-            <div class="relative h-[300px] w-full">
+        <div class="bg-white p-5 md:p-6 rounded-xl border border-slate-200 shadow-xs">
+            <h3 class="text-base font-bold text-slate-900 tracking-tight mb-4">Evolução Mensal (Mensagens de Leads & Usuários)</h3>
+            <div class="relative h-[280px] w-full">
                 <canvas id="monthlyChart"></canvas>
             </div>
         </div>
 
-        <!-- Tabelas de Dados -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-            <!-- Top 5 Clientes -->
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md duration-300 flex flex-col h-full">
-                <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
-                    <h3 class="text-base font-extrabold text-[#1c2434] tracking-tight">Top 5 Clientes (Por Bilhetes)</h3>
-                    <a href="{{ route('clients.index') }}" class="text-[10px] font-bold text-[#f59e0b] hover:text-[#d97706] transition-colors uppercase tracking-widest font-mono flex items-center gap-1">
-                        Ver Todos
-                        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <!-- Tabelas de Dados de Alta Densidade -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Últimos Leads Recebidos -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden flex flex-col h-full">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="text-base font-bold text-slate-900">Leads & Mensagens Recentes</h3>
+                    <a href="{{ route('admin.leads.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors uppercase tracking-wider font-sans">
+                        Ver Todos <i class="fas fa-chevron-right ml-1 text-xs"></i>
                     </a>
                 </div>
                 <div class="overflow-x-auto flex-1">
-                    <table class="w-full text-left border-collapse h-full">
-                        <thead class="bg-gray-50 border-b border-gray-100">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th class="px-6 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Cliente</th>
-                                <th class="px-6 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono">Categoria</th>
-                                <th class="px-6 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-widest font-mono text-right">Bilhetes</th>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Remetente</th>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Status</th>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono text-right">Ação</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-50">
-                            @forelse($topClients as $client)
-                                <tr class="hover:bg-gray-50/50 transition-colors">
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($recentLeads as $lead)
+                                <tr class="hover:bg-slate-50/60 transition-colors border-b border-slate-100">
                                     <td class="px-6 py-3.5">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-bold text-[10px] font-mono shrink-0">
-                                                {{ strtoupper(substr($client->name, 0, 2)) }}
-                                            </div>
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-bold text-gray-800 truncate">{{ $client->name }}</p>
-                                                <p class="text-[10px] text-gray-500 truncate mt-0.5">{{ $client->formatted_phone }}</p>
-                                            </div>
-                                        </div>
+                                        <div class="font-bold text-slate-900 text-sm font-sans">{{ $lead->name }}</div>
+                                        <div class="text-xs text-slate-500 font-sans">{{ $lead->email }}</div>
                                     </td>
                                     <td class="px-6 py-3.5">
-                                        @if($client->category === 'vip_monthly')
-                                            <span class="text-[9px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-full border border-amber-200 font-mono uppercase">{{ $client->category_label }}</span>
+                                        @if(isset($lead->read_at) && $lead->read_at)
+                                            <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded border border-emerald-200 font-mono">✓ LIDO</span>
                                         @else
-                                            <span class="text-[9px] bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded-full border border-gray-200 font-mono uppercase">{{ $client->category_label }}</span>
+                                            <span class="text-[10px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded border border-amber-200 font-mono">⚡ NOVO</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-3.5 text-right text-[12px] font-mono font-extrabold text-[#1c2434]">
-                                        {{ number_format($client->tickets_count) }}
+                                    <td class="px-6 py-3.5 text-right">
+                                        <a href="{{ route('admin.leads.show', $lead) }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all shadow-xs inline-block font-sans">
+                                            Ver
+                                        </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="px-6 py-8 text-center text-[11px] text-gray-400 font-mono uppercase tracking-widest">Nenhum cliente com bilhetes.</td>
+                                    <td colspan="3" class="px-6 py-8 text-center text-xs text-slate-400 uppercase tracking-widest font-mono">Nenhuma mensagem recebida ainda.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -137,67 +135,43 @@
                 </div>
             </div>
 
-            <div class="flex flex-col gap-6">
-                <!-- Sorteios Ativos -->
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md duration-300">
-                    <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
-                        <h3 class="text-base font-extrabold text-[#1c2434] tracking-tight">Sorteios Ativos</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <tbody class="divide-y divide-gray-50">
-                                @forelse($activeRaffles as $raffle)
-                                    <tr class="hover:bg-gray-50/50 transition-colors">
-                                        <td class="px-6 py-3.5">
-                                            <p class="text-sm font-bold text-gray-800">{{ $raffle->title }}</p>
-                                            <p class="text-[10px] text-gray-500 mt-0.5">Prêmio: {{ $raffle->prize_name }}</p>
-                                        </td>
-                                        <td class="px-6 py-3.5 text-right">
-                                            <div class="inline-flex flex-col items-end">
-                                                <span class="text-[12px] font-mono font-extrabold text-[#f59e0b]">{{ number_format($raffle->tickets_count) }} bilhetes</span>
-                                                <span class="text-[9px] font-medium text-gray-400 mt-0.5">em jogo</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="2" class="px-6 py-8 text-center text-[11px] text-gray-400 font-mono uppercase tracking-widest">Nenhum sorteio ativo.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+            <!-- Últimas Atividades / Logs -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden flex flex-col h-full">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <h3 class="text-base font-bold text-slate-900">Atividades Recentes no Painel</h3>
+                    <a href="{{ route('admin.logs.index') }}" class="text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors uppercase tracking-wider font-sans">
+                        Ver Logs <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                    </a>
                 </div>
-
-                <!-- Últimos Ganhadores -->
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md duration-300">
-                    <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
-                        <h3 class="text-base font-extrabold text-[#1c2434] tracking-tight">Últimos Ganhadores</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <tbody class="divide-y divide-gray-50">
-                                @forelse($recentFinishedRaffles as $raffle)
-                                    <tr class="hover:bg-gray-50/50 transition-colors">
-                                        <td class="px-6 py-3.5">
-                                            <p class="text-sm font-bold text-emerald-700">{{ $raffle->winnerTicket->client->name ?? 'Ganhador Desconhecido' }}</p>
-                                            <p class="text-[10px] text-gray-500 mt-0.5">Sorteio: {{ $raffle->title }}</p>
-                                        </td>
-                                        <td class="px-6 py-3.5 text-right">
-                                            <div class="inline-flex flex-col items-end">
-                                                <span class="text-[10px] font-mono font-bold text-gray-600 border border-gray-200 px-1.5 py-0.5 rounded bg-white">#{{ $raffle->winnerTicket->ticket_number ?? 'N/A' }}</span>
-                                                <span class="text-[9px] font-medium text-gray-400 mt-1">{{ $raffle->drawn_at?->format('d/m/Y') }}</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="2" class="px-6 py-8 text-center text-[11px] text-gray-400 font-mono uppercase tracking-widest">Nenhum sorteio finalizado ainda.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Usuário</th>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">Ação</th>
+                                <th class="px-6 py-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono text-right">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($recentLogs as $log)
+                                <tr class="hover:bg-slate-50/60 transition-colors border-b border-slate-100">
+                                    <td class="px-6 py-3.5">
+                                        <div class="font-bold text-slate-900 text-xs font-sans">{{ $log->user->name ?? 'Sistema' }}</div>
+                                    </td>
+                                    <td class="px-6 py-3.5">
+                                        <span class="text-xs text-slate-700 truncate max-w-[200px] block font-sans" title="{{ $log->formatted_description }}">{{ $log->formatted_description }}</span>
+                                    </td>
+                                    <td class="px-6 py-3.5 text-right text-xs text-slate-500 font-mono">
+                                        {{ $log->created_at->format('d/m H:i') }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="px-6 py-8 text-center text-xs text-slate-400 uppercase tracking-widest font-mono">Nenhum log registrado.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -209,18 +183,10 @@
             initDashboardChart();
         });
 
-        // Re-inicializa no HTMX after swap caso a dashboard seja acessada via SPA
-        document.body.addEventListener('htmx:afterSwap', function(event) {
-            if(document.getElementById('monthlyChart')) {
-                initDashboardChart();
-            }
-        });
-
         function initDashboardChart() {
             const ctx = document.getElementById('monthlyChart');
             if(!ctx) return;
             
-            // Destruir gráfico anterior se existir para evitar conflitos no SPA
             if(window.dashboardChartInstance) {
                 window.dashboardChartInstance.destroy();
             }
@@ -233,87 +199,37 @@
                     labels: chartData.labels,
                     datasets: [
                         {
-                            label: 'Bilhetes Gerados',
-                            data: chartData.tickets,
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            label: 'Leads / Mensagens',
+                            data: chartData.leads,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
                             borderWidth: 3,
                             tension: 0.4,
                             fill: true,
-                            yAxisID: 'y'
                         },
                         {
-                            label: 'Novos Clientes',
-                            data: chartData.clients,
+                            label: 'Usuários Cadastrados',
+                            data: chartData.users,
                             borderColor: '#3b82f6',
                             backgroundColor: 'rgba(59, 130, 246, 0.1)',
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
-                            yAxisID: 'y1'
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
-                    },
                     plugins: {
                         legend: {
                             position: 'top',
-                            labels: {
-                                font: {
-                                    family: "'Libre Franklin', sans-serif",
-                                    weight: '600'
-                                },
-                                color: '#1c2434'
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: '#1c2434',
-                            titleFont: { family: "'Libre Franklin', sans-serif", size: 13 },
-                            bodyFont: { family: "'Libre Franklin', sans-serif", size: 12 },
-                            padding: 12,
-                            cornerRadius: 8,
+                            labels: { font: { family: "'Inter', sans-serif", weight: '600' }, color: '#0f172a' }
                         }
                     },
                     scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                font: { family: "'Libre Franklin', sans-serif" },
-                                color: '#8a99af'
-                            }
-                        },
-                        y: {
-                            type: 'linear',
-                            display: true,
-                            position: 'left',
-                            title: {
-                                display: true,
-                                text: 'Bilhetes',
-                                color: '#8a99af',
-                                font: { family: "'Libre Franklin', sans-serif" }
-                            },
-                            grid: { borderDash: [4, 4], color: '#f1f5f9' },
-                            ticks: { font: { family: "'Libre Franklin', sans-serif" }, color: '#8a99af', precision: 0 }
-                        },
-                        y1: {
-                            type: 'linear',
-                            display: true,
-                            position: 'right',
-                            title: {
-                                display: true,
-                                text: 'Clientes',
-                                color: '#8a99af',
-                                font: { family: "'Libre Franklin', sans-serif" }
-                            },
-                            grid: { drawOnChartArea: false },
-                            ticks: { font: { family: "'Libre Franklin', sans-serif" }, color: '#8a99af', precision: 0 }
-                        }
+                        x: { grid: { display: false }, ticks: { color: '#64748b', font: { family: "'JetBrains Mono', monospace", size: 11 } } },
+                        y: { grid: { borderDash: [4, 4], color: '#e2e8f0' }, ticks: { color: '#64748b', precision: 0, font: { family: "'JetBrains Mono', monospace", size: 11 } } }
                     }
                 }
             });

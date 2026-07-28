@@ -11,8 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Uso nas rotas:
  *   ->middleware('role:Admin')
- *   ->middleware('role:Admin,Treasurer')
- *   ->middleware('role:Admin,Supervisor,Leader')
+ *   ->middleware('role:Admin,Administrador')
  */
 class EnsureRole
 {
@@ -21,7 +20,12 @@ class EnsureRole
         $user = $request->user();
 
         if (! $user) {
-            abort(403, 'Acesso não autorizado. Seu perfil não tem permissão para esta ação.');
+            abort(403, 'Acesso não autorizado. Faça login para continuar.');
+        }
+
+        // Se o usuário for Admin ou Administrador, autoriza automaticamente
+        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
+            return $next($request);
         }
 
         $map = [
@@ -31,8 +35,8 @@ class EnsureRole
 
         $userRole = $map[$user->role] ?? $user->role;
 
-        if (! in_array($userRole, $roles)) {
-            if ($request->expectsJson()) {
+        if (! in_array($userRole, $roles) && ! in_array($user->role, $roles)) {
+            if ($request->expectsJson() || $request->header('HX-Request')) {
                 return response()->json([
                     'message' => 'Acesso não autorizado para este perfil.',
                 ], 403);

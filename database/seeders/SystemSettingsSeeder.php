@@ -15,15 +15,21 @@ class SystemSettingsSeeder extends Seeder
         $settings = [
             [
                 'key' => 'system_name',
-                'value' => 'Painel Administrativo',
+                'value' => 'Painel Administrativo Core',
                 'type' => 'string',
                 'description' => 'Nome principal do sistema',
             ],
             [
                 'key' => 'system_acronym',
-                'value' => 'PADRÃO',
+                'value' => 'CORE',
                 'type' => 'string',
                 'description' => 'Sigla do sistema (usada no menu mobile)',
+            ],
+            [
+                'key' => 'landing_page_theme',
+                'value' => 'corporate',
+                'type' => 'string',
+                'description' => 'Tema ativo da Landing Page / Portal (corporate, saas, institutional, minimal)',
             ],
             [
                 'key' => 'primary_color',
@@ -33,9 +39,9 @@ class SystemSettingsSeeder extends Seeder
             ],
             [
                 'key' => 'accent_color',
-                'value' => '#2563eb',
+                'value' => '#1351b4',
                 'type' => 'color',
-                'description' => 'Cor de destaque (botões, ativo)',
+                'description' => 'Cor de destaque (botões, azul institucional)',
             ],
             [
                 'key' => 'logo_url',

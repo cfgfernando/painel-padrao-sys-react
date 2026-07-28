@@ -26,6 +26,18 @@ class AuditLog extends Model
     ];
 
     /**
+     * Accessor para retornar a descrição sempre como string segura.
+     */
+    public function getFormattedDescriptionAttribute(): string
+    {
+        if (is_array($this->description)) {
+            return json_encode($this->description, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        return (string) ($this->description ?? $this->action ?? 'Ação registrada');
+    }
+
+    /**
      * Get the user who performed the action.
      */
     public function user(): BelongsTo

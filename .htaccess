@@ -5,7 +5,18 @@
 
     RewriteEngine On
 
-    # Redireciona todas as requisições para a pasta /public
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Mapeia todas as pastas de assets para a pasta public/
+    RewriteRule ^build/(.*)$ public/build/$1 [L]
+    RewriteRule ^css/(.*)$ public/css/$1 [L]
+    RewriteRule ^js/(.*)$ public/js/$1 [L]
+    RewriteRule ^fonts/(.*)$ public/fonts/$1 [L]
+    RewriteRule ^images/(.*)$ public/images/$1 [L]
+    RewriteRule ^vendor/(.*)$ public/vendor/$1 [L]
+    RewriteRule ^favicon\.ico$ public/favicon.ico [L]
+    RewriteRule ^robots\.txt$ public/robots.txt [L]
+
+    # Qualquer rota dinâmica envia para index.php da raiz
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
 </IfModule>

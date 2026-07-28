@@ -19,19 +19,31 @@ export default {
             colors: {
                 primary: {
                     DEFAULT: '#1c2434', // Fundo da Sidebar (Deep Navy)
-                    dark: '#111827',    // Títulos e textos principais
-                    light: '#8a99af',   // Texto inativo na Sidebar
-                    soft: '#1351b4',    // Primary Soft (Cor institucional para botões e links)
+                    dark: '#0f172a',    // text-slate-900 (Títulos de alta ênfase)
+                    light: '#64748b',   // text-slate-500 (Sublegendas leves)
+                    soft: '#2563eb',    // Azul Real / Royal (blue-600)
                 },
                 accent: {
-                    DEFAULT: '#2563eb', // Azul Royal
-                    hover: '#1d4ed8',   // Hover Azul Royal
+                    DEFAULT: '#2563eb', // Azul Real (blue-600)
+                    hover: '#1d4ed8',   // hover (blue-700)
+                    soft: '#3b82f6',    // blue-500
                 },
                 background: {
-                    DEFAULT: '#f8fafc', // Fundo Geral (Slipped Light Slate)
+                    DEFAULT: '#f8fafc', // bg-slate-50 (Slipped Light Slate)
+                },
+                surface: {
+                    DEFAULT: '#FFFFFF',
+                    dim: '#d6dade',
+                    low: '#f0f4f8',
+                },
+                semantic: {
+                    blue: '#3b82f6',
+                    green: '#10b981',
+                    purple: '#8b5cf6',
+                    red: '#ef4444',
                 },
                 rose: {
-                    150: '#ffe4e6',     // Light custom rose
+                    150: '#ffe4e6',
                 }
             },
             boxShadow: {

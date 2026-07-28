@@ -1,6 +1,3 @@
-@if(request()->header('HX-Request'))
-    @include('layouts.htmx')
-@else
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -14,23 +11,23 @@
         <link rel="icon" href="{{ asset($systemSettings['site_favicon']) }}">
     @endif
 
-    <!-- Fonts (Local) -->
+    <!-- Fonts & Icons (CDN + Local Fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
-
-    <!-- Material Symbols (Local) -->
     <link rel="stylesheet" href="{{ asset('css/material-symbols.css') }}">
-
-    <!-- Font Awesome (Local) -->
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 
-    <!-- Scripts (Local - jQuery First) -->
-    <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+    <!-- Scripts (jQuery & Dependencies First) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="{{ asset('vendor/jquery-mask/jquery.mask.min.js') }}"></script>
-    <script src="{{ asset('vendor/htmx/htmx.min.js') }}"></script>
-    <script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ asset('vendor/chartjs/chart.umd.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- DataTables CSS (Local) -->
+    <!-- DataTables CSS -->
     <link rel="stylesheet" href="{{ asset('vendor/datatables/jquery.dataTables.min.css') }}">
 
     <!-- Vite (depois do jQuery para Alpine não conflitar) -->
@@ -489,13 +486,7 @@
 
         <!-- Nav -->
         <nav id="sidebar-nav"
-             class="flex-1 px-4 pb-4 overflow-y-auto custom-scrollbar space-y-0.5"
-             hx-target="#main-content"
-             hx-select="#main-content"
-             hx-swap="innerHTML transition:true"
-             hx-push-url="true"
-             hx-indicator="#spa-progress"
-             hx-boost="true">
+             class="flex-1 px-4 pb-4 overflow-y-auto custom-scrollbar space-y-0.5">
 
             @if(isset($menuCategories) && $menuCategories->count() > 0)
                 @foreach($menuCategories as $category)
@@ -518,14 +509,15 @@
                                 $itemUrlClean = trim($rawUrl, '/');
                                 $isActive = $itemUrlClean === '' ? request()->is('/') : (request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*'));
                                 $isDanger = $category->name === 'CONTROLE DE CRISE';
+                                $itemFullUrl = str_starts_with($item->url, 'http') ? $item->url : url($item->url);
                             @endphp
-                            <a href="{{ str_starts_with($item->url, 'http') ? $item->url : url($item->url) }}"
+                            <a href="{{ $itemFullUrl }}"
                                title="{{ $item->title }}"
                                class="nav-item {{ $isActive ? 'active' : '' }} {{ $isDanger && !$isActive ? 'nav-item-danger' : '' }}">
-                                <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0"></i>
-                                <span class="nav-text lg:hidden xl:inline truncate">{{ $item->title }}</span>
+                                <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0 pointer-events-none"></i>
+                                <span class="nav-text lg:hidden xl:inline truncate pointer-events-none">{{ $item->title }}</span>
                                 @if($item->title === 'Zona de Risco')
-                                    <span class="ml-auto w-2 h-2 rounded-full bg-rose-500 animate-ping lg:hidden xl:inline-block"></span>
+                                    <span class="ml-auto w-2 h-2 rounded-full bg-rose-500 animate-ping lg:hidden xl:inline-block pointer-events-none"></span>
                                 @endif
                             </a>
                         @endif
@@ -536,8 +528,8 @@
                 <a href="{{ route('dashboard') }}"
                    title="Dashboard"
                    class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span>
-                    <span class="nav-text lg:hidden xl:inline">Dashboard</span>
+                    <span class="material-symbols-outlined text-[20px] shrink-0 pointer-events-none">dashboard</span>
+                    <span class="nav-text lg:hidden xl:inline pointer-events-none">Dashboard</span>
                 </a>
             @endif
 
@@ -554,29 +546,22 @@
                                     $rawUrl = parse_url($item->url, PHP_URL_PATH) ?? $item->url;
                                     $itemUrlClean = trim($rawUrl, '/');
                                     $isActive = $itemUrlClean === '' ? request()->is('/') : (request()->is($itemUrlClean) || request()->is($itemUrlClean . '/*'));
+                                    $itemFullUrl = str_starts_with($item->url, 'http') ? $item->url : url($item->url);
                                 @endphp
-                                <a href="{{ str_starts_with($item->url, 'http') ? $item->url : url($item->url) }}"
+                                <a href="{{ $itemFullUrl }}"
                                    title="{{ $item->title }}"
                                    class="nav-item {{ $isActive ? 'active' : '' }}">
-                                    <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0"></i>
-                                    <span class="nav-text lg:hidden xl:inline truncate">{{ $item->title }}</span>
+                                    <i class="{{ $item->icon ?: 'fas fa-link' }} w-5 text-[15px] shrink-0 pointer-events-none"></i>
+                                    <span class="nav-text lg:hidden xl:inline truncate pointer-events-none">{{ $item->title }}</span>
                                 </a>
                             @endif
                         @endforeach
                     @endif
                 @endif
 
-                <a href="{{ route('admin.portal.settings') }}" title="Configurações (Textos)" class="nav-item {{ request()->routeIs('admin.portal.settings') ? 'active' : '' }}">
-                    <i class="fas fa-globe w-5 text-[15px] shrink-0"></i>
-                    <span class="nav-text lg:hidden xl:inline">Configurações (Textos)</span>
-                </a>
-                <a href="{{ route('admin.portal.professionals.index') }}" title="Os Artífices (Equipe)" class="nav-item {{ request()->routeIs('admin.portal.professionals.*') ? 'active' : '' }}">
-                    <i class="fas fa-users w-5 text-[15px] shrink-0"></i>
-                    <span class="nav-text lg:hidden xl:inline">Os Artífices (Equipe)</span>
-                </a>
-                <a href="{{ route('admin.portal.menus.index') }}" title="Menus de Navegação" class="nav-item {{ request()->routeIs('admin.portal.menus.*') ? 'active' : '' }}">
-                    <i class="fas fa-bars w-5 text-[15px] shrink-0"></i>
-                    <span class="nav-text lg:hidden xl:inline">Menus de Navegação</span>
+                <a href="{{ route('admin.portal.settings') }}" title="Configurações & Temas do Portal" class="nav-item {{ request()->routeIs('admin.portal.settings') ? 'active' : '' }}">
+                    <i class="fas fa-palette w-5 text-[15px] shrink-0 pointer-events-none"></i>
+                    <span class="nav-text lg:hidden xl:inline pointer-events-none">Tema & Portal</span>
                 </a>
             @endif
 
@@ -664,7 +649,7 @@
                         @endforelse
                     </div>
                     <div class="bg-slate-50 border-t border-slate-100 p-2 text-center">
-                        <form action="{{ route('notifications.read_all') ?? '#' }}" method="POST">
+                        <form action="{{ Route::has('notifications.read_all') ? route('notifications.read_all') : '#' }}" method="POST">
                             @csrf
                             <button type="submit" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-widest font-mono">Marcar todas como lidas</button>
                         </form>
@@ -687,11 +672,7 @@
     ═══════════════════════════════════════ -->
     <div id="main-wrapper">
         <div id="main-content"
-             class="p-6 md:p-10 max-w-[1600px] mx-auto w-full transition-opacity duration-300 flex flex-col min-h-[calc(100vh-64px)]"
-             hx-target="#main-content"
-             hx-select="#main-content"
-             hx-swap="innerHTML transition:true"
-             hx-boost="true">
+             class="p-6 md:p-10 max-w-[1600px] mx-auto w-full transition-opacity duration-300 flex flex-col min-h-[calc(100vh-64px)]">
             <div class="flex-grow">
                 @yield('content')
                 {{ $slot ?? '' }}
@@ -748,12 +729,6 @@
         // Aplica o menu ativo e o ícone correto do toggle na carga inicial
         setActiveMenu();
         updateToggleIcon();
-
-        // Links da sidebar: fecha no mobile e persiste scroll (sem forçar .active no clique)
-        $('#sidebar-nav a').on('click', function () {
-            if (sidebarNav) localStorage.setItem('sidebarScrollPos', sidebarNav.scrollTop);
-            if (window.innerWidth < 1024) closeSidebar();
-        });
 
         // Configurações de Máscara dinâmica CPF/CNPJ
         var cpfCnpjMascara = function (val) {
@@ -816,7 +791,7 @@
         }
     };
     </script>
+    @stack('modals')
     @stack('scripts')
 </body>
 </html>
-@endif

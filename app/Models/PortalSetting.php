@@ -24,4 +24,12 @@ class PortalSetting extends Model
         $setting = self::where('key', $key)->first();
         return $setting ? $setting->value : $default;
     }
+
+    /**
+     * Alias para compatibilidade.
+     */
+    public static function get($key, $default = null)
+    {
+        return self::getValue($key, $default);
+    }
 }
