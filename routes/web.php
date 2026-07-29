@@ -99,6 +99,10 @@ Route::prefix('admin')->group(function () {
                 Route::put('fields/{field}', [\App\Http\Controllers\Admin\PortalSectionController::class, 'updateField'])->name('fields.update');
                 Route::delete('fields/{field}', [\App\Http\Controllers\Admin\PortalSectionController::class, 'destroyField'])->name('fields.destroy');
             });
+            // Fallback para o React SPA
+            Route::get('/{any?}', function () {
+                return view('app');
+            })->where('any', '.*');
         });
     });
 });

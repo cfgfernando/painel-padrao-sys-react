@@ -15,13 +15,17 @@ class MenuController extends Controller
     /**
      * Exibe o gerenciador de menus.
      */
-    public function index(): View
+    public function index()
     {
-        $categories = MenuCategory::with(['items' => function($q) {
-            $q->orderBy('order');
-        }])->orderBy('order')->get();
+        if (request()->wantsJson()) {
+            $categories = MenuCategory::with(['items' => function($q) {
+                $q->orderBy('order');
+            }])->orderBy('order')->get();
 
-        return view('admin.menus.index', compact('categories'));
+            return response()->json($categories);
+        }
+
+        return view('app');
     }
 
     /**

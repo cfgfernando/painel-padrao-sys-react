@@ -29,19 +29,27 @@ class LeadController extends Controller
             'archived' => Lead::where('status', 'archived')->count(),
         ];
 
-        return view('admin.leads.index', compact('leads', 'counts', 'status'));
+        if ($request->wantsJson()) {
+            return response()->json(compact('leads', 'counts', 'status'));
+        }
+
+        return view('app');
     }
 
     /**
      * Exibe os detalhes de um lead e marca como lido.
      */
-    public function show(Lead $lead)
+    public function show(Request $request, Lead $lead)
     {
         if ($lead->status === 'new') {
             $lead->update(['status' => 'read']);
         }
 
-        return view('admin.leads.show', compact('lead'));
+        if ($request->wantsJson()) {
+            return response()->json($lead);
+        }
+
+        return view('app');
     }
 
     /**

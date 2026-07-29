@@ -32,22 +32,7 @@ class PortalController extends Controller
      */
     public function index(): View
     {
-        $theme = SystemSetting::get('landing_page_theme', PortalSetting::get('landing_page_theme', 'corporate'));
-        
-        $validThemes = ['corporate', 'saas', 'institutional', 'minimal'];
-        if (!in_array($theme, $validThemes)) {
-            $theme = 'corporate';
-        }
-
-        $viewName = "portal.themes.{$theme}.index";
-
-        if (!view()->exists($viewName)) {
-            $viewName = 'portal.themes.corporate.index';
-        }
-
-        return view($viewName, [
-            'activeTheme' => $theme,
-        ]);
+        return view('app');
     }
 
     /**

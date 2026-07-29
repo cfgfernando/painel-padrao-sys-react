@@ -12,12 +12,15 @@ class PermissionController extends Controller
     public function index()
     {
         $permissions = Permission::paginate(20);
-        return view('admin.permissions.index', compact('permissions'));
+        if (request()->wantsJson()) {
+            return response()->json($permissions);
+        }
+        return view('app');
     }
 
     public function create()
     {
-        return view('admin.permissions.create');
+        return view('app');
     }
 
     public function store(Request $request)
@@ -41,7 +44,10 @@ class PermissionController extends Controller
 
     public function edit(Permission $permission)
     {
-        return view('admin.permissions.edit', compact('permission'));
+        if (request()->wantsJson()) {
+            return response()->json($permission);
+        }
+        return view('app');
     }
 
     public function update(Request $request, Permission $permission)

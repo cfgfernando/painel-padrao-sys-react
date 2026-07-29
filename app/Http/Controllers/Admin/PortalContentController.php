@@ -10,10 +10,14 @@ use Illuminate\Http\Request;
 
 class PortalContentController extends Controller
 {
-    public function settings()
+    public function settings(Request $request)
     {
-        $sections = PortalSection::with('settings')->orderBy('order')->get();
-        return view('admin.portal.settings', compact('sections'));
+        if ($request->wantsJson()) {
+            $sections = PortalSection::with('settings')->orderBy('order')->get();
+            return response()->json(compact('sections'));
+        }
+
+        return view('app');
     }
 
     public function updateSettings(Request $request)

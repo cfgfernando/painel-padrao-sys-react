@@ -13,13 +13,19 @@ class RoleController extends Controller
     public function index()
     {
         $roles = Role::orderBy('order')->get();
-        return view('admin.roles.index', compact('roles'));
+        if (request()->wantsJson()) {
+            return response()->json($roles);
+        }
+        return view('app');
     }
 
     public function create()
     {
         $permissions = Permission::all();
-        return view('admin.roles.create', compact('permissions'));
+        if (request()->wantsJson()) {
+            return response()->json($permissions);
+        }
+        return view('app');
     }
 
     public function store(Request $request)
@@ -53,7 +59,10 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         $permissions = Permission::all();
-        return view('admin.roles.edit', compact('role', 'permissions'));
+        if (request()->wantsJson()) {
+            return response()->json(['role' => $role, 'permissions' => $permissions]);
+        }
+        return view('app');
     }
 
     public function update(Request $request, Role $role)

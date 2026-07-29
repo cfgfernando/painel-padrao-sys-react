@@ -11,7 +11,10 @@ class SystemSettingController extends Controller
     public function index()
     {
         $settings = SystemSetting::all()->keyBy('key');
-        return view('admin.settings.index', compact('settings'));
+        if (request()->wantsJson()) {
+            return response()->json($settings);
+        }
+        return view('app');
     }
 
     public function store(Request $request)

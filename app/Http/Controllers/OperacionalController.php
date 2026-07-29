@@ -31,16 +31,7 @@ class OperacionalController extends Controller
         // Dados para Gráfico: Evolução Mensal de Leads e Registros
         $chartData       = $this->getMonthlyChartData();
 
-        return view('dashboard', compact(
-            'totalUsers',
-            'totalLeads',
-            'newLeads',
-            'totalAuditLogs',
-            'recentLeads',
-            'recentLogs',
-            'activeTheme',
-            'chartData'
-        ));
+        return view('app');
     }
 
     private function getMonthlyChartData(): array

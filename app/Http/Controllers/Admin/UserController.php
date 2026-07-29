@@ -17,13 +17,22 @@ class UserController extends Controller
             $query->where('role', '!=', 'Servidor')
                   ->orWhereNull('role');
         })->with('roles')->paginate(10);
-        return view('admin.users.index', compact('users'));
+
+        if (request()->wantsJson()) {
+            return response()->json($users);
+        }
+
+        return view('app');
     }
 
     public function create()
     {
-        $roles = Role::orderBy('order')->get();
-        return view('admin.users.create', compact('roles'));
+        if (request()->wantsJson()) {
+            $roles = Role::orderBy('order')->get();
+            return response()->json($roles);
+        }
+
+        return view('app');
     }
 
     public function store(Request $request)
@@ -59,8 +68,11 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $roles = Role::orderBy('order')->get();
-        return view('admin.users.edit', compact('user', 'roles'));
+        if (request()->wantsJson()) {
+            $roles = Role::orderBy('order')->get();
+            return response()->json(['user' => $user, 'roles' => $roles]);
+        }
+        return view('app');
     }
 
     public function update(Request $request, User $user)
